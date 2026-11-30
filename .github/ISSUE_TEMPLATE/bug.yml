@@ -1,0 +1,18 @@
+name: Informar de un problema
+description: Describe un comportamiento que puedas reproducir
+body:
+  - type: markdown
+    attributes:
+      value: Usa datos sintéticos. Retira rutas, nombres, credenciales y detalles personales antes de adjuntar material.
+  - type: input
+    id: version
+    attributes:
+      label: Versión, tipo de paquete y Windows
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Pasos, resultado observado y resultado esperado
+    validations:
+      required: true

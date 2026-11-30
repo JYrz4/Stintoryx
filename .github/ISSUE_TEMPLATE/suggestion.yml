@@ -1,0 +1,12 @@
+name: Proponer una mejora
+description: Describe la tarea que quieres resolver
+body:
+  - type: markdown
+    attributes:
+      value: Evita incluir grabaciones, perfiles o datos que permitan identificarte.
+  - type: textarea
+    id: flow
+    attributes:
+      label: Qué quieres conseguir y cómo lo haces ahora
+    validations:
+      required: true
