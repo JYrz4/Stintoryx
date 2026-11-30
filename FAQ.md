@@ -2,6 +2,8 @@
 
 **¿Necesito Python?** Los paquetes oficiales para Windows incluyen el entorno de ejecución.
 
+**¿Qué hago si Windows indica que falta VCRUNTIME140 o MSVCP140?** Instala o repara el [Microsoft Visual C++ Redistributable v14 x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/) desde Microsoft.
+
 **¿Debo abrir LMU?** Puedes analizar archivos compatibles de sesiones anteriores con el juego cerrado.
 
 **¿Stintoryx escribe sobre mis sesiones o aplica reglajes?** Los lectores de LMU operan en modo de solo lectura. Tú decides qué reglaje aplicar dentro del juego.

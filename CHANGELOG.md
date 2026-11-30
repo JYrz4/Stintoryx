@@ -2,8 +2,10 @@
 
 Todavía no hay versiones públicas.
 
-## Primera evaluación en preparación
+## 0.1.10 · Primera evaluación preparada
 
-El alcance previsto comprende Studio Signature, la interfaz clásica, análisis de grabaciones y vueltas, revisión de reglajes, pruebas cortas, memoria contextual, estrategia y entrenamiento.
+Studio Signature e interfaz clásica, análisis de grabaciones y vueltas, revisión de reglajes y comparación de pruebas cortas, memoria contextual, estrategia y entrenamiento. Incluye la visualización 2D y 3D del trazado de La Sarthe.
 
-El acceso a canales y la comparabilidad dependen de cada grabación. LIVE y voz están desactivados. Los paquetes y los requisitos de cada versión se indicarán en el Release correspondiente.
+El Ingeniero funciona con reglas y datos locales. El acceso a canales y la comparabilidad dependen de cada grabación. El entorno de Python viene incluido. El runtime de Microsoft Visual C++ x64 se obtiene de Microsoft.
+
+LIVE y voz están desactivados. La evaluación técnica se realiza con archivos sintéticos y no acredita una sesión de conducción real.

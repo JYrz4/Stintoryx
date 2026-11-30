@@ -2,6 +2,8 @@
 
 ## Instalar o actualizar
 
+Comprueba que tu Windows x64 tenga el [Microsoft Visual C++ Redistributable v14 x64](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/). Si falta, instálalo desde Microsoft antes de usar Stintoryx.
+
 En [Releases](https://github.com/JYrz4/Stintoryx/releases), el instalador y el ZIP portátil de cada versión comparten un manifiesto SHA-256. En PowerShell, abre la carpeta de descargas y ejecuta `Get-FileHash -Algorithm SHA256 -LiteralPath .\NOMBRE-DEL-ARCHIVO`. Compara el valor con la línea del mismo nombre. Si difiere, descarga de nuevo desde el Release oficial.
 
 Para actualizar con el instalador, cierra Stintoryx, guarda una copia desde **Ajustes** y ejecuta el nuevo instalador. Para el ZIP, extrae la versión nueva en otra carpeta. Por defecto, la instalación y la edición portátil comparten los datos de `%LOCALAPPDATA%\Stintoryx`. Las copias de seguridad se guardan aparte. Las evaluaciones se identifican como *Pre-release* en GitHub.
