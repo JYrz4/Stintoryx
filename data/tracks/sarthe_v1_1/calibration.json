@@ -1,0 +1,29 @@
+{
+ "kind": "nexo_track_calibration",
+ "version": 1,
+ "status": "estimated",
+ "reason": null,
+ "transform": {
+  "scale": 0.9985212701360586,
+  "rotation_rad": 0.0004523262026633769,
+  "tx": 1191.0926478975796,
+  "ty": -1499.1813203381391,
+  "mirror": false
+ },
+ "lat0": 59.99604673015917,
+ "lon0": 0.018151416209129644,
+ "rms_m": 3.465,
+ "p95_m": 7.343,
+ "max_m": 10.313,
+ "coverage": 1.0,
+ "points": 2167,
+ "sf_errors_m": [
+  5.3,
+  4.42
+ ],
+ "lap_uids": [
+  "096e168a82266e30469abdda1dc0856b47af0b9aca79cb1605e20ee349ff177e:complete_lap:10:2160070-2399870"
+ ],
+ "source_sha256": "096e168a82266e30469abdda1dc0856b47af0b9aca79cb1605e20ee349ff177e",
+ "method": "rigid similarity, trimmed ICP to the physical centreline (no warping)"
+}

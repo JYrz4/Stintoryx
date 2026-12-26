@@ -1,0 +1,64 @@
+Stintoryx
+Copyright (C) 2026 JYrz4 (Stintoryx)
+
+LICENSE
+-------
+Stintoryx is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License, version 3 only, as
+published by the Free Software Foundation.
+
+SPDX-License-Identifier: AGPL-3.0-only
+
+Stintoryx is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+A PARTICULAR PURPOSE. See the GNU Affero General Public License for details.
+
+The full verbatim text of the license is in the LICENSE file of the source
+tree (LICENSE.txt next to Stintoryx.exe in the Windows packages), and at
+<https://www.gnu.org/licenses/agpl-3.0.html>.
+
+This notice applies to every file of the source tree except those listed
+below, which keep their own terms.
+
+SOURCE CODE
+-----------
+https://github.com/JYrz4/Stintoryx
+Each Windows package carries a SOURCE.txt file that names the version tag and
+the digest of the source tree it was built from. The source archive is offered
+at no charge in the same GitHub Release as the packages.
+
+TRADEMARKS AND BRAND ASSETS
+---------------------------
+The "Stintoryx" name, wordmark, and logo images (including
+assets/brand/*, assets/ui/stintoryx.ico, and packaging/wizard-small.png)
+are NOT licensed under AGPL-3.0-only. As allowed by section 7(e) of the
+license, no trademark rights are granted. These files may be copied and
+conveyed unmodified as part of copies of Stintoryx that are themselves
+unmodified. See TRADEMARKS.md for the uses permitted and for what a modified
+version has to replace.
+
+THIRD-PARTY COMPONENTS AND DATA
+-------------------------------
+Third-party libraries, runtimes, and geographic datasets remain under
+their own independent licenses and are NOT relicensed under AGPL-3.0-only.
+See THIRD_PARTY_NOTICES.md and packaging/licenses/ for complete notices:
+
+  - Qt 6.11.2, PySide6, Shiboken6: LGPL-3.0 (see QT-SOURCES.md)
+  - CPython 3.13.17 and incorporated libraries: PSF-2.0 and respective
+    open-source licenses (packaging/licenses/python-PSF.txt,
+    packaging/licenses/python-incorporated.txt)
+  - DuckDB 2.0.1: MIT
+  - psutil 7.2.2: BSD-3-Clause
+  - Nuitka 4.4 runtime library: AGPL-3.0 with Runtime Library Exception 1.0
+  - Circuit de la Sarthe track data:
+      * IGN (BD ORTHO, LiDAR HD, BD TOPO) - Licence Ouverte Etalab 2.0
+      * OpenStreetMap contributors - ODbL 1.0 (see Sarthe-Data-1.1.zip
+        and assets/tracks/circuit_de_la_sarthe/sources.md)
+
+NON-AFFILIATION DISCLAIMER
+--------------------------
+Stintoryx is an independent project. It is not affiliated with, sponsored
+by, or endorsed by Motorsport Games, Studio 397, the Automobile Club de
+l'Ouest (ACO), or the FIA World Endurance Championship (WEC). "Le Mans
+Ultimate" and "Le Mans" are trademarks of their respective owners and are
+mentioned solely to describe compatibility.

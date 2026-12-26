@@ -1,0 +1,2 @@
+# cmd.exe needs CRLF; the archives GitHub generates must carry it too.
+*.cmd text eol=crlf

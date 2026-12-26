@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==9.1.1
+Nuitka==4.4
+ordered-set==4.1.0
+zstandard==0.25.0

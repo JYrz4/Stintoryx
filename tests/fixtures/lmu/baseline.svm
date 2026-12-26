@@ -1,0 +1,11 @@
+// Synthetic fixture: format observed in public LMU SVM, not a real tune.
+VehicleClassSetting="Synthetic_GT3 WEC2025"
+UpgradeSetting=(123,0,0,0)
+//VEH=synthetic.veh
+[GENERAL]
+Notes="Synthetic baseline // not a comment"
+Symmetric=1
+[REARWING]
+RWSetting=4//Example label, not calibrated
+[FRONTLEFT]
+PressureSetting=20//170 kPa (synthetic annotation)

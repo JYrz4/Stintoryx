@@ -1,0 +1,220 @@
+{
+ "kind": "nexo_track_tileset",
+ "version": 1,
+ "contract": "TRACK_GLB_V1",
+ "name": "Circuit de la Sarthe — 24 Heures (V1.1 lite)",
+ "circuit_ids": [
+  "Circuit de la Sarthe"
+ ],
+ "model_version": "1.1",
+ "source": {
+  "file": "assets/tracks/circuit_de_la_sarthe/geometry3d/sarthe_3d_lite.glb",
+  "sha256": "9a17c45f2705a2a6b2d51a4b2d8db0173174f5d7c085132fee43f9f089fb9afd",
+  "triangles_in": 678805
+ },
+ "frame": {
+  "frame_id": "sarthe_local_l93",
+  "up": "Y",
+  "meters_per_unit": 1.0,
+  "origin_m": [
+   0.0,
+   0.0,
+   52.896
+  ],
+  "vertical_datum": "IGN69 (NGF); Z shown relative to the start/finish line height",
+  "physical": {
+   "crs_plan": "EPSG:2154 (RGF93 v1 / Lambert-93)",
+   "crs_height": "IGN69 (NGF), metres, absolute",
+   "origin_l93": [
+    491586,
+    6764736
+   ],
+   "origin_meaning": "start/finish line marker (OSM node projected on derived centreline), rounded to 1 m",
+   "local_to_l93": "E = X + X0 ; N = Y + Y0 ; H = Z",
+   "blender_axes": "+X east, +Y north, +Z up, 1 unit = 1 m",
+   "gltf_note": "glTF exporter converts to +Y up: glTF (x, y, z) = (X, Z, -Y)",
+   "scale": 1.0,
+   "rotation": 0.0
+  }
+ },
+ "provenance": "Cartographic approximation from public IGN data (BD ORTHO 2025, LiDAR HD 2024, BD TOPO) and OpenStreetMap guides; not a topographic survey.",
+ "attribution": [
+  "Contient des données IGN (BD ORTHO, LiDAR HD, BD TOPO) — Licence Ouverte 2.0",
+  "© OpenStreetMap contributors, ODbL"
+ ],
+ "lmu_registration": "unregistered",
+ "materials": {
+  "M_TERRAIN": "constant_replacing_blender_height_colour",
+  "M_TERRAIN_UNDERLAY": "baseColorFactor",
+  "M_GRASS": "baseColorFactor",
+  "M_OTHER_SURFACES": "baseColorFactor",
+  "M_GRAVEL": "baseColorFactor",
+  "M_ASPHALT_RUNOFF": "baseColorFactor",
+  "M_PIT_LANE": "baseColorFactor",
+  "M_TRACK_ASPHALT": "baseColorFactor",
+  "M_KERBS": "baseColorFactor",
+  "M_TRACK_WHITE_LINES": "baseColorFactor",
+  "M_BARRIERS": "viewer_override_of_qa_colour",
+  "default": "default_grey"
+ },
+ "processing": {
+  "dropped_degenerate": 116,
+  "rewound_face_up": 393930,
+  "tile_triangles_max": 50000,
+  "cell_m": 1000.0,
+  "normals": "flat, derived by the importer"
+ },
+ "triangles": 678689,
+ "tiles": [
+  {
+   "file": "tile_000.glb",
+   "sha256": "05465e1240961e887f61c39d74fe5bb87e43c67645ea45e413666282b8ea5343",
+   "triangles": 8742,
+   "bytes": 319124
+  },
+  {
+   "file": "tile_001.glb",
+   "sha256": "79cd3effe1931ae33bb410ef31a358f5d6a5ec0c41f3dc20163312029fbf6454",
+   "triangles": 5715,
+   "bytes": 210672
+  },
+  {
+   "file": "tile_002.glb",
+   "sha256": "774224d80b7af687fb2d9c6cdb9f9e810874d5b579316a933038989552cf80cf",
+   "triangles": 379,
+   "bytes": 16136
+  },
+  {
+   "file": "tile_003.glb",
+   "sha256": "93f6e644e38d4c9924182b1fe612d737852a55428d72288d498d53947af793d5",
+   "triangles": 43954,
+   "bytes": 1587276
+  },
+  {
+   "file": "tile_004.glb",
+   "sha256": "7b875ad6030c32eb183f05939001ebfcfffb5597a4ca16cd4f984b347f89870c",
+   "triangles": 50000,
+   "bytes": 1802512
+  },
+  {
+   "file": "tile_005.glb",
+   "sha256": "f8631c652373fb2ed575601441b47dafce25a2939a33face85cb10b4827ead6b",
+   "triangles": 17998,
+   "bytes": 651516
+  },
+  {
+   "file": "tile_006.glb",
+   "sha256": "cc2f1f802a06a863c619c2d6a2a2083dc6bed095c36af431e62b4a05e7da0c28",
+   "triangles": 50000,
+   "bytes": 1802060
+  },
+  {
+   "file": "tile_007.glb",
+   "sha256": "ae34db10766353f0bd269b4103d0d390ed44ad2e0fa893e437b8370876d4b744",
+   "triangles": 12084,
+   "bytes": 439132
+  },
+  {
+   "file": "tile_008.glb",
+   "sha256": "1b291e21e954844f6828ab9d63a4c67494b2ef2149aa9eef8d52cb28fb7c3d7a",
+   "triangles": 50000,
+   "bytes": 1802064
+  },
+  {
+   "file": "tile_009.glb",
+   "sha256": "8fb2fd3256737866bcde37375ca9529253f18454a961f9a741a3da7f40f4ee95",
+   "triangles": 31720,
+   "bytes": 1145560
+  },
+  {
+   "file": "tile_010.glb",
+   "sha256": "43343ab73b33d492c705cdaefa1e442176ac0f56c632238458e66550c42060f7",
+   "triangles": 43270,
+   "bytes": 1562660
+  },
+  {
+   "file": "tile_011.glb",
+   "sha256": "a6c200283feb1307994205cc3535cf22a397d337ec32a954e992065d0b84dc53",
+   "triangles": 50000,
+   "bytes": 1803024
+  },
+  {
+   "file": "tile_012.glb",
+   "sha256": "dee11a3064a1e678b22145937e90372b27c737a12aca9ac4da18066fab98115c",
+   "triangles": 6618,
+   "bytes": 240896
+  },
+  {
+   "file": "tile_013.glb",
+   "sha256": "73ec8036f2493dd8274fdebd7a01b0fcac2b65dd09ef038c16cd1704a29c650f",
+   "triangles": 37390,
+   "bytes": 1351004
+  },
+  {
+   "file": "tile_014.glb",
+   "sha256": "26be7d03270b398d09172affd060dd95b16a3a121a21f834a4d62360602eb1e5",
+   "triangles": 50000,
+   "bytes": 1803012
+  },
+  {
+   "file": "tile_015.glb",
+   "sha256": "86a395ca0443005fd6fad94630c74cf869903cbc8511f8183c0793157f567443",
+   "triangles": 8454,
+   "bytes": 306988
+  },
+  {
+   "file": "tile_016.glb",
+   "sha256": "7d2341f70444dacb7e40fdbd0a2886b9efd40ec4f4e6184e96baec86863cd3e1",
+   "triangles": 47275,
+   "bytes": 1706840
+  },
+  {
+   "file": "tile_017.glb",
+   "sha256": "c16afc413593656ab54f7f2cf6a9b6710f029d661962b92b4f645f39c9717c34",
+   "triangles": 952,
+   "bytes": 36788
+  },
+  {
+   "file": "tile_018.glb",
+   "sha256": "cafa73165a3f4b3069f44234c785c0cae07b2adad68789deace2accf0f52a331",
+   "triangles": 22653,
+   "bytes": 819964
+  },
+  {
+   "file": "tile_019.glb",
+   "sha256": "a01809663a3045ceb1edfeaa0bb31d3d6d441dbe7bc6ab7c0d5595438e592051",
+   "triangles": 1153,
+   "bytes": 43992
+  },
+  {
+   "file": "tile_020.glb",
+   "sha256": "6914db710605809108905873384b731c54c3ffeb1d4f80873a665d810bcf8e48",
+   "triangles": 2731,
+   "bytes": 101320
+  },
+  {
+   "file": "tile_021.glb",
+   "sha256": "8ea77881dd47f94bb76143d321bdee52037de137d49ca025133fbf6d3e802881",
+   "triangles": 31379,
+   "bytes": 1134096
+  },
+  {
+   "file": "tile_022.glb",
+   "sha256": "b333721d5d74009b47e981f0019fe082612bcd69a5004b9a66bc96337071ab0c",
+   "triangles": 46917,
+   "bytes": 1693960
+  },
+  {
+   "file": "tile_023.glb",
+   "sha256": "c3ef857cd34cc36fa96f332fe9d89f093cff923a85afe6925f49191e903cf2de",
+   "triangles": 21890,
+   "bytes": 792976
+  },
+  {
+   "file": "tile_024.glb",
+   "sha256": "9fd68ba58786a27b3341aedd0b62755f3a041fe384ef5982103dc8e350a9682c",
+   "triangles": 37415,
+   "bytes": 1351840
+  }
+ ]
+}
