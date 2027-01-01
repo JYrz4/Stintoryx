@@ -22,9 +22,9 @@ from PySide6.QtCore import QCoreApplication, QEvent, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
+from scripts import demo_lap
 from stintoryx.core.settings_service import SettingsService
 from stintoryx.ui.studio.window import StudioWindow
-from tests.test_race_duckdb import _build_lmu_multirate_recording
 from tests.test_engineer_intelligence import partial_db
 from tests.test_race_engineer_session import SVM
 from stintoryx.sessions.race_catalog import inspect_real_session
@@ -33,22 +33,16 @@ from tests.test_stintoryx_studio import wait_for
 
 def capture(window, filename):
     QTest.qWait(65)
-    window.context.setText("DEMO  /  DATOS SINTÉTICOS" if window.data.phase != "empty" else "PERFIL DE PRUEBA")
-    if window.page == "home" and window.data.phase != "empty":
-        window.home.source.setText("DEMO  /  DATOS SINTÉTICOS")
+    window.demo.setVisible(window.data.phase != "empty")            # every recording here is synthetic
     if not window.grab().save(str(filename)):
         raise RuntimeError(f"No se guardó {filename.name}")
 
 
 def prepare_fixture(folder):
     folder.mkdir(parents=True, exist_ok=True)
-    rec = folder / "DEMO-telemetria-sarthe.duckdb"
+    rec = folder / "DEMO-vueltas-sarthe.duckdb"
     if not rec.exists():
-        _build_lmu_multirate_recording(rec)
-        import duckdb
-        with duckdb.connect(str(rec)) as connection:
-            connection.execute("UPDATE metadata SET value = ? WHERE key = 'TrackName'", ["Circuit de la Sarthe"])
-            connection.execute("UPDATE metadata SET value = ? WHERE key = 'DriverName'", ["Piloto DEMO"])
+        demo_lap.build(rec)
     a, b = folder / "DEMO-base.svm", folder / "DEMO-candidate.svm"
     a.write_text(SVM, encoding="utf-8")
     b.write_text(SVM.replace("RWSetting=8//P9", "RWSetting=9//P10"), encoding="utf-8")
@@ -65,8 +59,8 @@ def populate(window, fixture):
     window.race.load_setup(a)
     window.race.load_setup(b, candidate=True)
     window.race._telemetry.load_file(rec)
-    wait_for(lambda: window.data and window.data.laps and window.analysis.names, timeout=18)
-    window.analysis.scrub.setValue(5250)
+    wait_for(lambda: window.data and window.data.laps and window.analysis.time.names, timeout=18)
+    window.analysis.time.scrub.setValue(5250)
     window.navigate("engineer")
     session = window.race._session
     session._driver.setText("Piloto DEMO")
@@ -101,23 +95,136 @@ def capture_engineering(window, folder, fixture):
         window.bridge.open_advanced()
         session.show_advanced(v3._studio_maneuvers if v3._studio_maneuvers.rows else v3._btn_aba)
         capture(window, folder / "Studio-ingeniero-comparacion.png")
-    window.race._cycle._conversation_toggle.setChecked(True)
-    window.race._cycle.ask("¿Cuál es el siguiente paso?")
-    window.race._engineer_scroll.verticalScrollBar().setValue(0)
+    window.navigate("engineer")
+    window.engineer.say("¿Cuál es el siguiente paso?")
     capture(window, folder / "Studio-ingeniero-conversacion.png")
-    window.race._cycle._conversation_toggle.setChecked(False)
     window.race._open_engineer_page("memory")
     capture(window, folder / "Studio-ingeniero-memoria.png")
 
 
+def season():
+    """Six synthetic sessions at La Sarthe and one elsewhere, in the catalogue's own index."""
+    files = {}
+    for n, (date, base) in enumerate((("2026-11-08", 225.1), ("2026-11-15", 224.6), ("2026-11-22", 224.2), ("2026-12-03", 224.4),
+                                      ("2026-12-14", 223.9), ("2026-12-21", 223.8), ("2026-12-27", 97.2))):
+        here = n < 6
+        laps = [{"lap_number": k + 2, "lap_uid": f"s{n}:{k}", "recorded_lap_time_s": round(base + d, 3),
+                 "complete_lap_verified": True, "verification_status": "verified", "time_source": "lmu_lap_time"}
+                for k, d in enumerate((.9, .2, 0, .5, -.4, .3, 1.7, .1))]
+        files[f"C:/DEMO/sesion-{n}.duckdb"] = {"session": {
+            "file_sha256": f"{n:064x}", "file_name": f"DEMO-{n}.duckdb", "file_path": f"C:/DEMO/sesion-{n}.duckdb",
+            "car_name": "DEMO GT3", "car_class": "Hyper", "circuit_id": "Circuit de la Sarthe" if here else "Spa-Francorchamps",
+            "track_layout": "Circuit de la Sarthe" if here else "Spa-Francorchamps", "session_type": "Race" if n % 3 == 2 else "Practice",
+            "session_date": f"{date}T18_00_00Z", "raw_metadata": {"WeatherConditions": "Clear"}, "laps": laps,
+            "complete_lap_count": len(laps), "synthetic": False}}
+    return files
+
+
+def capture_home(window, folder, recording):
+    def shot(name, size=(1440, 900)):
+        window.resize(*size)
+        QTest.qWait(420)                                            # stage and map redraw once the size settles
+        capture(window, folder / f"{name}.png")
+        shut = window.home_area.verticalScrollBar()
+        if shut.maximum():
+            shut.setValue(shut.maximum())
+            capture(window, folder / f"{name}-abajo.png")
+            shut.setValue(0)
+    shot("Inicio-sin-datos")
+    shot("Inicio-sin-datos-940x660", (940, 660))
+    page = window.race._coach_page
+    page.index_path.parent.mkdir(parents=True, exist_ok=True)
+    kept = page.index_path.read_text(encoding="utf-8") if page.index_path.exists() else None
+    page.index_path.write_text(json.dumps({"files": season()}), encoding="utf-8")
+    window.refresh()
+    shot("Inicio-catalogo")
+    window.race._telemetry.load_file(recording)
+    wait_for(lambda: window.data.laps and window.home.track.posts, timeout=18)
+    shot("Inicio-grabacion-suelta")
+    files = season()
+    sample = next(iter(files.values()))["session"]                  # the demo recording as the latest of those sessions
+    laps = [dict(sample["laps"][0], lap_number=n, lap_uid=f"x:{n}", recorded_lap_time_s=t) for n, t in window.data.laps]
+    files[str(recording)] = {"session": dict(sample, file_path=str(recording), file_sha256="f" * 64, laps=laps,
+                                             session_date="2026-12-29T18_00_00Z")}
+    page.index_path.write_text(json.dumps({"files": files}), encoding="utf-8")
+    window.refresh()
+    for name, size in (("Inicio", (1440, 900)), ("Inicio-940x660", (940, 660)), ("Inicio-1920x1080", (1920, 1080)),
+                       ("Inicio-3440x1440", (3440, 1440)), ("Inicio-1280x720", (1280, 720))):
+        shot(name, size)
+    window.change_density("compact")
+    shot("Inicio-compacta")
+    window.change_density("comfortable")
+    window.change_scale("large")
+    shot("Inicio-texto-amplio")
+    window.change_scale("normal")
+    for theme in ("noche", "dia", "carbon"):
+        window.change_theme(theme)
+        shot(f"Inicio-{theme}")
+    window.change_theme("glass")
+    if kept is None:
+        page.index_path.unlink()
+    else:
+        page.index_path.write_text(kept, encoding="utf-8")
+
+
+def capture_telemetry(window, folder, recording):
+    """Telemetry and Circuit at every size, alone, compared and at one zone."""
+    def shot(name, size=(1600, 960)):
+        window.resize(*size)
+        QTest.qWait(200)
+        capture(window, folder / f"{name}.png")
+    page = window.analysis
+    window.race._telemetry.load_file(recording)
+    wait_for(lambda: window.data.laps and page.pair and page.map.posts, timeout=18)
+    window.show_page("telemetry", "lanes")
+    sizes = (("1920x1080", (1920, 1080)), ("4K-150", (2560, 1440)), ("3440x1440", (3440, 1440)), ("1280x720", (1280, 720)),
+             ("940x660", (940, 660)))
+    for view, name in (("lanes", "Trazas"), ("map", "Circuito")):
+        window.show_page("telemetry", view)
+        page.view.whole()
+        page.view.hover_cursor(page.view.total * .37)
+        for words, size in sizes:
+            shot(f"{name}-{words}", size)
+        page.view.study(page.pair.zones.stretches[0])
+        if view == "map":
+            page.map.approach(page.view.zone)
+        page.view.hover_cursor(page.view.zone.peak_m)
+        for words, size in sizes[:1] + sizes[2:3]:
+            shot(f"{name}-zona-{words}", size)
+    page.map.whole()
+    page.view.whole()
+    page.colours.group.button(1).click()
+    page.layer_boxes["Brake Pos"].setChecked(True)
+    page.layer_boxes["Throttle Pos"].setChecked(True)
+    shot("Circuito-velocidad-pedales")
+    page.pick_compared(0)
+    shot("Circuito-una-vuelta")
+    window.show_page("telemetry", "lanes")
+    shot("Trazas-una-vuelta")
+    window.show_page("telemetry", "time")
+    shot("Por-tiempo")
+    page.focus(page.lap_keys[1].number, page.lap_keys[0].number)
+    window.show_page("telemetry", "lanes")
+    window.change_rail(True)
+    shot("Trazas-menu-plegado")
+    window.change_rail(False)
+    for theme in ("noche", "dia", "carbon"):
+        window.change_theme(theme)
+        shot(f"Trazas-{theme}")
+    window.show_page("telemetry", "map")
+    shot("Circuito-carbon")
+    window.change_theme("dia")
+    shot("Circuito-dia")
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("studies", "studio"))
+    parser.add_argument("mode", choices=("studies", "studio", "home", "telemetry"))
     parser.add_argument("--dpi125", action="store_true", help="Write a separate 125 percent review set")
     args = parser.parse_args()
     app = QApplication([])
     app.setStyle("Fusion")
-    folder = ROOT / "Releases" / "Capturas" / "Studio-Signature"
+    folder = ROOT / "Releases" / "Capturas" / "B03.2"
     if args.dpi125:
         folder /= "DPI125"
     folder.mkdir(parents=True, exist_ok=True)
@@ -136,11 +243,17 @@ def main():
         app.processEvents()
         opened_ms = round((perf_counter() - start) * 1000, 1)
         try:
-            window.change_theme("apex")
+            window.change_theme("glass")
             window.change_density("comfortable")
             window.change_scale("normal")
             window.change_look("theme")
             window.change_motion(False)
+            if args.mode == "home":
+                capture_home(window, folder, fixture[0])
+                continue
+            if args.mode == "telemetry":
+                capture_telemetry(window, folder, fixture[0])
+                continue
             if not study:
                 capture(window, folder / "Studio-inicio-vacio.png")
                 window.navigate("telemetry")
@@ -149,7 +262,7 @@ def main():
             populate(window, fixture)
             record_ms = round((perf_counter() - started) * 1000, 1)
             targets = ("home", "engineer", "telemetry") if study else (
-                "home", "engineer", "telemetry", "garage", "strategy", "coach", "history", "radio", "pc", "settings")
+                "home", "engineer", "telemetry", "garage", "strategy", "coach", "history", "overlay", "radio", "pc", "settings")
             for target in targets:
                 window.navigate(target)
                 capture(window, folder / f"{study or 'Studio'}-{target}.png")
@@ -166,11 +279,11 @@ def main():
                 capture(window, folder / "Studio-historial-error.png")
                 history._set_load_state("loaded")
                 window.navigate("telemetry")
-                window.analysis.main_plot.grab()
+                window.analysis.time.main_plot.grab()
                 start = perf_counter()
                 for n in range(0, 10000, 167):
-                    window.analysis.scrub.setValue(n)
-                    window.analysis.main_plot.grab()
+                    window.analysis.time.scrub.setValue(n)
+                    window.analysis.time.main_plot.grab()
                 metrics.append({"startup_ms": opened_ms, "full_fixture_run_ms": record_ms,
                                 "cursor_frames": 60, "main_graph_60_cursor_frames_ms": round((perf_counter() - start) * 1000, 1),
                                 "dpi": window.devicePixelRatioF(), "width": window.width(), "height": window.height()})
@@ -182,7 +295,7 @@ def main():
                     capture(window, folder / f"Studio-compacta-{page}.png")
                 window.resize(1536, 930)
                 window.change_scale("normal")
-                for theme in ("carbon", "endurance", "silverstone"):
+                for theme in ("noche", "dia", "apex", "carbon", "endurance", "silverstone"):
                     window.change_theme(theme)
                     window.navigate("telemetry")
                     capture(window, folder / f"Studio-{theme}.png")

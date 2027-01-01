@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 from runpy import run_path
 from zipfile import ZipFile
@@ -35,6 +36,37 @@ def test_promote_only_verified_newer_versions(tmp_path):
     assert (previous / 'Stintoryx-0.1.9.zip').read_bytes() == b'0.1.9'
     with pytest.raises(FileExistsError):
         release['publish'](candidate(tmp_path, '0.1.9'), tmp_path, '0.1.9')
+
+
+def test_latest_with_source_checksums(tmp_path):
+    latest = candidate(tmp_path, '0.1.11')
+    (latest / 'SHA256SUMS-SOURCES.txt').touch()
+    assert release['latest_version'](latest) == '0.1.11'
+    (latest / 'SHA256SUMS-0.1.10.txt').touch()
+    with pytest.raises(ValueError, match='one version manifest'):
+        release['latest_version'](latest)
+
+
+@pytest.mark.skipif(sys.platform != 'win32', reason='NTFS junction')
+def test_retire_archived_junction_before_removing_target(tmp_path):
+    import _winapi
+    import stat
+
+    target = tmp_path / 'PreparedPublic' / '0.1.11'
+    target.parent.mkdir()
+    candidate(tmp_path, '0.1.11').rename(target)
+    (target / 'SHA256SUMS-SOURCES.txt').touch()
+    latest = tmp_path / 'Latest'
+    _winapi.CreateJunction(str(target), str(latest))
+    stage = candidate(tmp_path, '0.1.12')
+    assert release['publish'](stage, tmp_path, '0.1.12') == latest
+    archived = tmp_path / 'Archive' / '0.1.11'
+    assert archived.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+    assert archived.samefile(target) and not latest.samefile(target)
+    archived.rmdir()
+    assert archived not in archived.parent.iterdir()
+    release['verify_release'](target, '0.1.11')
+    release['verify_release'](latest, '0.1.12')
 
 
 def test_source_digest_follows_content_not_checkout(tmp_path):

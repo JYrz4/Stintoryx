@@ -1,4 +1,4 @@
-"""Recomposed session, telemetry and setup screens."""
+"""Recomposed telemetry and setup screens."""
 from PySide6.QtCore import QSignalBlocker, Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QAbstractItemView, QBoxLayout, QCheckBox, QComboBox, QHeaderView, QHBoxLayout,
@@ -10,7 +10,7 @@ from stintoryx.ui.widgets.race_timeline import channel_label
 
 from .native import CATEGORIES
 from .parts import action, label, panel
-from .plots import CarSchematic, SignalPlot, TrackPortrait, sarthe_reference
+from .plots import CarSchematic, SignalPlot, TrackPortrait
 from .skin import COLORS
 from .texts import ui
 
@@ -18,17 +18,15 @@ PHASES = {"empty": "Sin grabación", "loading": "Leyendo grabación",
           "ready": "Canales sincronizados", "partial": "Datos parciales", "error": "Error de lectura"}
 
 
-def lap_time(seconds):
-    whole = round(seconds * 1000)
-    minutes, remainder = divmod(whole, 60_000)
-    return f"{minutes}:{remainder // 1000:02}.{remainder % 1000:03}"
+def mark(widget, name, value):
+    if widget.property(name) != value:
+        widget.setProperty(name, value)
+        widget.style().unpolish(widget)
+        widget.style().polish(widget)
 
 
 def status(widget, phase, text):
-    if widget.property("state") != phase:
-        widget.setProperty("state", phase)
-        widget.style().unpolish(widget)
-        widget.style().polish(widget)
+    mark(widget, "state", phase)
     widget.setText(ui(text))
 
 
@@ -68,142 +66,6 @@ def picker(name):
     return widget
 
 
-class Overview(QWidget):
-    def __init__(self, bridge, navigate, choose_file):
-        super().__init__()
-        self.bridge = bridge
-        self.layout_box = QVBoxLayout(self)
-        self.layout_box.setContentsMargins(0, 0, 0, 0)
-        self.layout_box.setSpacing(15)
-        hero, hero_row = panel("Hero", horizontal=True, pad=26, gap=28)
-        self.hero_row = hero_row
-        left = QVBoxLayout()
-        left.setSpacing(5)
-        left.addStretch(1)
-        self.source = label("", "Kicker")
-        self.title = label("Centro de sesión", "HeroTitle", True)
-        self.context = label("", "Caption", True)
-        self.overline = label("MEJOR VUELTA REGISTRADA", "Small")
-        self.best = label("—", "HeroNumber")
-        self.delta_caption = label("DELTA A LA SEGUNDA", "Small")
-        self.delta = label("", "Number")
-        left.addWidget(self.source)
-        left.addSpacing(8)
-        left.addWidget(self.title)
-        left.addWidget(self.context)
-        left.addSpacing(11)
-        timing = QHBoxLayout()
-        timing.setSpacing(28)
-        for title, reading in ((self.overline, self.best), (self.delta_caption, self.delta)):
-            result = QVBoxLayout()
-            result.setSpacing(3)
-            result.addWidget(title)
-            result.addWidget(reading)
-            timing.addLayout(result)
-        timing.addStretch()
-        left.addLayout(timing)
-        left.addSpacing(14)
-        actions = QHBoxLayout()
-        self.analyze = action("Analizar vueltas", lambda: navigate("telemetry"), "Primary")
-        self.open_file = action("Abrir grabación…", choose_file, glyph="file")
-        actions.addWidget(self.analyze)
-        actions.addWidget(self.open_file)
-        actions.addStretch()
-        left.addLayout(actions)
-        left.addStretch()
-        hero_row.addLayout(left, 10)
-        frame, right = panel("Inset", pad=10)
-        self.map_title = label("Plano de circuito", "CardTitle")
-        right.addWidget(self.map_title)
-        self.track = TrackPortrait(bridge.model, portrait=True)
-        right.addWidget(self.track, 1)
-        self.map_source = label("", "Small", True)
-        right.addWidget(self.map_source)
-        hero_row.addWidget(frame, 7)
-        self.hero = hero
-        self.layout_box.addWidget(hero, 2)
-
-        self.metrics = {}
-        rail, strip = panel("SignatureStrip", horizontal=True, pad=1, gap=1)
-        for key, title in (("laps", "VUELTAS CON TIEMPO LMU"), ("channels", "SEÑALES SINCRONIZADAS"),
-                           ("setup", "REGLAJE BASE")):
-            card, content = panel("Inset", pad=13, gap=5)
-            content.addWidget(label(title, "Small"))
-            value = label("—", "Number" if key != "setup" else "Chapter", True)
-            content.addWidget(value)
-            self.metrics[key] = value
-            strip.addWidget(card, 1)
-        self.layout_box.addWidget(rail)
-
-        lower = QHBoxLayout()
-        lower.setSpacing(13)
-        lap_card, lap_layout = panel("Inset", pad=12)
-        lap_layout.addWidget(label("Balance de vueltas", "CardTitle"))
-        self.laps = table(("Vuelta", "Tiempo LMU", "Δ mejor"))
-        lap_layout.addWidget(self.laps)
-        lap_layout.addStretch()
-        self.lap_note = label("", "Small", True)
-        lap_layout.addWidget(self.lap_note)
-        lower.addWidget(lap_card, 5)
-        next_card, choices = panel("Pillar", pad=16)
-        choices.addWidget(label("Continuar la sesión", "Chapter", True))
-        choices.addSpacing(4)
-        for title, route in (("Comparar A/B", "compare"), ("Preparar un ensayo", "engineer")):
-            choices.addWidget(action(title, lambda _=False, key=route: navigate(key), glyph="right"),
-                              0, Qt.AlignLeft)
-        choices.addStretch()
-        lower.addWidget(next_card, 3)
-        self.layout_box.addLayout(lower)
-        self.layout_box.addStretch(1)
-
-    def density(self, compact):
-        self.hero.setMinimumHeight(300 if compact else 365)
-        self.hero.update()
-        self.layout_box.setSpacing(9 if compact else 14)
-        self.laps.verticalHeader().setDefaultSectionSize(31 if compact else 40)
-        self.size_lap_table()
-
-    def size_lap_table(self):
-        row_height = self.laps.verticalHeader().defaultSectionSize()
-        header_height = self.laps.horizontalHeader().sizeHint().height()
-        self.laps.setFixedHeight(header_height + min(max(self.laps.rowCount(), 1), 8) * row_height + 2)
-
-    def refresh(self, data):
-        provenance = "  ·  ".join(ui(part).upper() for part in (data.source, PHASES[data.phase]))
-        status(self.source, data.phase, provenance)
-        self.title.setText(data.circuit or ui("Centro de sesión"))
-        context = "  ·  ".join(value for value in (data.car, data.session_type) if value)
-        self.context.setText(context or ui("Abre una grabación local para empezar."))
-        timed = sorted(duration for _, duration in data.laps)
-        best = timed[0] if timed else None
-        self.best.setText(lap_time(best) if best is not None else "—")
-        comparable = len(timed) > 1
-        self.delta_caption.setVisible(comparable)
-        self.delta.setVisible(comparable)
-        self.delta.setText(f"+{timed[1] - best:.3f} s" if comparable else "")
-        self.metrics["laps"].setText(str(len(data.laps)) if data.phase != "empty" else "—")
-        self.metrics["channels"].setText(str(data.channels) if data.phase != "empty" else "—")
-        self.metrics["setup"].setText(data.base.name if data.base else ui("Sin base"))
-        track = self.bridge.path_geometry()
-        recorded = track is not None and track["status"] == "ready"
-        reference = not recorded and (data.phase == "empty" or same_circuit(data.circuit, "Le Mans") is True)
-        reference = sarthe_reference() if reference else None
-        self.track.bind(track, reference=reference)
-        if reference is not None:
-            self.map_title.setText(ui("Referencia · Circuit de la Sarthe"))
-            self.map_source.setText(ui("Geometría de referencia · sin cursor de sesión"))
-        else:
-            self.map_title.setText(ui("Recorrido de la grabación" if recorded else "Plano de circuito"))
-            self.map_source.setText(ui("Posición registrada · plano local") if recorded else "")
-        self.laps.setRowCount(len(data.laps))
-        self.size_lap_table()
-        for row, (number, duration) in enumerate(data.laps):
-            fill(self.laps, row, (ui("Vuelta {number}", number=number), lap_time(duration),
-                                  ui("Referencia") if duration == best else f"+{duration - best:.3f} s"))
-        self.lap_note.setText(ui("Tiempos de vueltas completas verificados por el lector." if data.laps else
-                                 "El balance necesita tiempos LMU verificados en la grabación."))
-
-
 class Inspector(QWidget):
     def __init__(self):
         super().__init__()
@@ -233,7 +95,9 @@ class Inspector(QWidget):
                 cell.setText(value)
 
 
-class Analysis(QWidget):
+class TimeView(QWidget):
+    """The open recording over its own clock, whole or lap by lap: the view that needs no distance."""
+
     def __init__(self, bridge, open_detail):
         super().__init__()
         self.bridge, self.model = bridge, bridge.model
@@ -248,13 +112,6 @@ class Analysis(QWidget):
         band, band_layout = panel("FlightDeck", pad=9, gap=6)
         controls = QHBoxLayout()
         controls.setSpacing(8)
-        controls.addWidget(label("Vuelta visible", "Small"))
-        self.laps = picker("Vuelta visible")
-        self.laps.setMaximumWidth(315)
-        self.laps.setPlaceholderText(ui("Grabación completa"))
-        self.laps.currentIndexChanged.connect(self.select_lap)
-        controls.addWidget(self.laps, 1)
-        controls.addSpacing(14)
         controls.addWidget(label("Canal principal", "Small"))
         self.channels = picker("Canal principal")
         self.channels.currentIndexChanged.connect(self.bind_primary)
@@ -368,25 +225,7 @@ class Analysis(QWidget):
         anchor = m.cursor if m.cursor is not None and m.lo <= m.cursor <= m.hi else None
         m.zoom(factor, anchor)
 
-    def select_lap(self, index):
-        if self.bridge.select_lap(index):
-            self.open_detail()
-
-    def sync_lap_picker(self):
-        options, selected = self.bridge.lap_options()
-        with QSignalBlocker(self.laps):
-            if options != tuple(self.laps.itemData(i, Qt.ToolTipRole) for i in range(self.laps.count())):
-                self.laps.clear()
-                for index, option in enumerate(options):
-                    duration, separator, _ = option.partition(" s · ")
-                    self.laps.addItem(duration + " s)" if separator else option)
-                    self.laps.setItemData(index, option, Qt.ToolTipRole)
-            self.laps.setCurrentIndex(selected)
-        self.laps.setToolTip(options[selected] if 0 <= selected < len(options) else "")
-        self.laps.setEnabled(bool(options))
-
     def refresh(self, data):
-        self.sync_lap_picker()
         series = {signal.name: signal for signal in self.bridge.timeline.series}
         if series != self.names:
             preferred = self.channels.currentData() or "Ground Speed"
@@ -452,8 +291,8 @@ class Analysis(QWidget):
             if sample is None:
                 values.append("—")
             else:
-                number = f"{sample[1]:.2f}".rstrip("0").rstrip(".")
-                values.append(f"{number} {signal.unit}".rstrip())
+                reading = f"{sample[1]:.2f}".rstrip("0").rstrip(".")
+                values.append(f"{reading} {signal.unit}".rstrip())
         for pane in self.inspectors:
             pane.update_readout(text, values)
 
@@ -476,7 +315,7 @@ class Garage(QWidget):
         ribbon = QHBoxLayout()
         ribbon.setSpacing(12)
         self.parts = {}
-        for key, name in (("base", "BASE A"), ("candidate", "CANDIDATO B")):
+        for key, name in (("base", "Base A"), ("candidate", "Candidato B")):
             card, contents = panel("SignatureStrip", pad=12, gap=5)
             contents.addWidget(label(name, "Kicker"))
             filename = label("Sin reglaje", "Chapter", True)

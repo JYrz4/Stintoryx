@@ -226,6 +226,22 @@ def certifiable(a, b):
     return 'ok' if a['setup'] == b['setup'] else 'setup'
 
 
+def differences(rows):
+    """What keeps several sessions of one identity from being a controlled test: {'type' | 'weather' | 'setup':
+    'differs' | 'unknown' | 'changed'}, empty when all three are recorded and equal. The same facts `certifiable`
+    asks of a pair, all of them at once; never the cause of a time difference."""
+    found = {}
+    for key in ('type', 'weather', 'setup'):
+        seen = {r.get(key) or None for r in rows}
+        if len(seen - {None}) > 1:
+            found[key] = 'differs'
+        elif None in seen:
+            found[key] = 'unknown'
+    if 'setup' not in found and any(r.get('setup_changed') for r in rows):
+        found['setup'] = 'changed'
+    return found
+
+
 # -- detail of one session: Stint + D1 events ---------------------------------------------------------------------
 def detail_laps(stint, session):
     """The stint's laps that are eligible in the catalogue (same lap_uid), outside the pits and without impacts:

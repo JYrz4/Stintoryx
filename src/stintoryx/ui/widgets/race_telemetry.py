@@ -296,7 +296,7 @@ class RaceTelemetryHeader(QFrame):
                 font-size: 11px;
             }}
             QLabel#RaceChipDuration {{
-                font-family: 'Consolas', 'JetBrains Mono', 'Segoe UI Mono', monospace;
+                font-family: 'Bahnschrift', 'Segoe UI';
                 font-weight: 600;
                 color: #38bdf8;
             }}
@@ -1102,6 +1102,7 @@ class TelemetryPreview(QWidget):
             entries.append({
                 'kind': 'trace',
                 'trace': trace,
+                'lap_number': lap_num,
                 'extra_warnings': extra_warn,
                 'gps_span': gps_span,
                 'gps_start_s': float(gps_start) if isinstance(gps_start, (int, float)) else 0.0,

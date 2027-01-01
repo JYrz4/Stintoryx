@@ -10,6 +10,7 @@ from __future__ import annotations
 from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
+from stintoryx.core.command_cancellation import CommandCancelled, command_scope
 from stintoryx.engineering import engineer_chat as chat
 from stintoryx.engineering import engineer_cycle as cycle
 from stintoryx.engineering import engineer_v4 as v4
@@ -20,6 +21,7 @@ from stintoryx.ui.widgets.race_analysis_texts import text as analysis_text
 from stintoryx.ui.widgets.race_history_panel import text_label
 
 _COLOR = {'done': '#22c55e', 'current': '#38bdf8', 'todo': '#7d8590', 'blocked': '#f59e0b'}
+DRIVER_TIMEOUT_S = 120           # the races and one recording are read in the isolated process
 MODEL_TIMEOUT_S = 180            # up to three model calls (two read-only lookups and the answer)
 
 
@@ -96,6 +98,9 @@ class EngineerCyclePanel(QWidget):
     words_requested = Signal(str)            # the driver's remarks, as a draft for Guided session (never read for them)
     report_heard = Signal(object)            # ENGINEER-V4: a test result said in the chat (SUBJECTIVE), with its test id
     goals_heard = Signal(object)             # ENGINEER-V4: goals and priority areas said in the chat (DECLARED)
+    answered = Signal()                      # the answer on screen changed: written, read from disk or worded by the model
+    said = Signal(str)                       # the Engineer speaks without being asked (say)
+    link_requested = Signal(object)          # where an answer about the driver's data points (RaceEngineerView.open_link)
 
     def __init__(self, facts, parent=None):
         """`facts()`: RaceSessionPanel.cycle_facts (its 'resumable': open tests of this driver in this mode)."""
@@ -111,6 +116,11 @@ class EngineerCyclePanel(QWidget):
         self._worker = AiWorker(self)
         self._worker.finished.connect(self._model_done)
         self._worker.failed.connect(self._model_failed)
+        self.driver = None                       # driver_answers.DriverAnswers, set by the view: laps, races, journal...
+        self._driver_job, self._driver_turn, self._driver_last, self._link = 0, None, False, None
+        self._reader = AiWorker(self)            # its files are read off the GUI thread
+        self._reader.finished.connect(self._driver_done)
+        self._reader.failed.connect(self._driver_failed)
         self._lister = AiWorker(self)
         self._lister.finished.connect(self._models_found)
         self._lister.failed.connect(lambda _j, _c, _m: self._ai_note.setText(text('ai.found_none')))
@@ -167,14 +177,14 @@ class EngineerCyclePanel(QWidget):
         self._btn_ask = QPushButton(text('ask'))
         self._btn_ask.clicked.connect(self.ask)
         self._btn_go = QPushButton()
-        self._btn_go.clicked.connect(lambda: self.page_requested.emit(self._answer_page, ''))
+        self._btn_go.clicked.connect(self._go)
         row.addWidget(self._question, 1)
         row.addWidget(self._btn_ask)
         row.addWidget(self._btn_go)
         self._btn_carry = QPushButton(text('carry'))
         self._btn_carry.clicked.connect(lambda: self.words_requested.emit(self._words or ''))
         self._btn_cancel = QPushButton(text('cancel'))
-        self._btn_cancel.clicked.connect(self._worker.cancel)
+        self._btn_cancel.clicked.connect(self._cancel)
         row.addWidget(self._btn_carry)
         row.addWidget(self._btn_cancel)
         conversation.addLayout(row)
@@ -268,8 +278,9 @@ class EngineerCyclePanel(QWidget):
         return rows
 
     def say(self, message):
-        self._conversation_toggle.setChecked(True)
+        self._conversation_toggle.setChecked(not self._studio)   # Studio has its own conversation
         self._answer.setText(message)
+        self.said.emit(message)
 
     def ask(self, question=None):
         if not isinstance(question, str):            # the button's `checked` or the line edit's own text
@@ -278,6 +289,10 @@ class EngineerCyclePanel(QWidget):
         if not question:
             return None
         self._question.clear()
+        self._driver_job, self._link = 0, None
+        self._reader.cancel()                    # a new question: the earlier reading is no longer wanted
+        if self.driver is not None and self._driver_last and self.driver.expects(question):
+            return self._to_driver(question)
         turn = self._chat.ask(question, self._facts(), self.extra())
         if turn['notice'] == 'context_changed':
             self._said, self._engine_only = [], set()
@@ -303,6 +318,97 @@ class EngineerCyclePanel(QWidget):
             self.report_heard.emit(turn['report'])
         if turn.get('goals'):
             self.goals_heard.emit(turn['goals'])
+        if self.driver is not None and turn['intents'] == ['unknown']:
+            return self._to_driver(question, turn)
+        self._driver_last = False
+        self._explain(question, turn)
+        if go:
+            self.page_requested.emit(turn['page'], '')
+        return dict(turn, intent=turn['intents'][0])
+
+    def forget_words(self):
+        """The driver withdrew what the earlier turns carried: a follow-up must not bring it back."""
+        for turn in self._chat.turns:
+            turn['words'] = None
+        self._chat.hypotheses = []
+
+    def _go(self):
+        if self._link is not None:
+            self.link_requested.emit(self._link)
+        else:
+            self.page_requested.emit(self._answer_page, '')
+
+    def _cancel(self):
+        self._reader.cancel()
+        self._worker.cancel()
+
+    # -- the driver's own data: what the open session cannot answer (driver_answers) ------------------------------
+    def _to_driver(self, question, turn=None):
+        """`turn` None: a reply to its last answer, which the Engineer's own topics never see."""
+        if turn is None:
+            turn = {'intents': ['unknown'], 'page': None, 'lines': [cycle._line('na', 'clarify')], 'words': None,
+                    'notice': None}
+            self._said.append((question, ''))
+            for w in (self._btn_go, self._btn_carry):
+                w.setVisible(False)
+        self._worker.cancel()
+        self._job, self._driver_turn = 0, (question, turn)
+        answers = self.driver
+
+        def read(cancel, timeout_s):
+            try:
+                with command_scope(cancel, timeout_s):
+                    return answers.ask(question)
+            except CommandCancelled:
+                raise TimeoutError from None
+        self._source.setVisible(True)
+        if self._reader.busy:
+            self._source.setText(text('driver.busy'))
+            return dict(turn, intent='unknown')
+        self._answer.setText(self._noticed(turn, text('driver.reading')))
+        self._source.setText(text('src.engine'))
+        self._btn_cancel.setVisible(True)
+        self._driver_job = self._reader.start(read, DRIVER_TIMEOUT_S)
+        return dict(turn, intent='unknown')
+
+    @staticmethod
+    def _noticed(turn, shown):
+        """A new context is always said, whoever answers."""
+        return f"{text('a.context_changed')}\n{shown}" if turn['notice'] == 'context_changed' else shown
+
+    def _driver_done(self, job_id, reply, _metrics):
+        if job_id != self._driver_job:
+            return
+        self._driver_job = 0
+        self._btn_cancel.setVisible(False)
+        question, turn = self._driver_turn
+        self._driver_last = reply is not None
+        if reply is None:                         # not about the driver's data: as before
+            self._shown = '\n'.join(line_text(l) for l in turn['lines'])
+            self._answer.setText(self._shown)
+            self._said[-1] = (question, self._shown)
+            self._explain(question, turn)
+            self.answered.emit()
+            return
+        self._shown = self._noticed(turn, reply.plain())
+        self._answer.setText(self._shown)
+        self._said[-1] = (question, self._shown)
+        if reply.links:
+            self._link = reply.links[0]['target']
+            self._btn_go.setText(reply.links[0]['label'])
+        self._btn_go.setVisible(bool(reply.links))
+        self.answered.emit()
+
+    def _driver_failed(self, job_id, code, _metrics):
+        if job_id != self._driver_job:
+            return
+        self._driver_job = 0
+        self._btn_cancel.setVisible(False)
+        self._answer.setText(text('driver.cancelled') if code == 'cancelled' else text('driver.failed', code=code))
+        self.answered.emit()
+
+    def _explain(self, question, turn):
+        """The optional local model words the engine's lines, when it may."""
         if (not chat.MODEL_AVAILABLE or turn['intents'] in chat.NO_MODEL or chat.ses.has_correction(question)
                 or any(i in v4.INTENTS for i in turn['intents'])):
             self._job = 0
@@ -312,9 +418,6 @@ class EngineerCyclePanel(QWidget):
             self._source.setText(text('src.engine'))
         else:
             self._start_model(question, turn['lines'])
-        if go:
-            self.page_requested.emit(turn['page'], '')
-        return dict(turn, intent=turn['intents'][0])
 
     # -- the optional local model: claims that cite the engine's facts, checked before they are shown ------------
     def _start_model(self, question, lines):
@@ -350,6 +453,7 @@ class EngineerCyclePanel(QWidget):
     def _show_stage(self):
         if self._job and self._progress:          # progressive: what the model is doing now
             self._source.setText(text(f'stage.{self._progress[-1]}', model=self._model))
+            self.answered.emit()
 
     def _model_done(self, job_id, result, _metrics):
         if job_id != self._job:
@@ -360,6 +464,7 @@ class EngineerCyclePanel(QWidget):
         if result.get('error'):
             self._source.setText(text('rej.format') if result['error'] == 'format' else
                                  text('src.failed', code=result.get('detail') or result['error']))
+            self.answered.emit()
             return
         claims, rejected = result['claims'], result['rejected']
         out = []
@@ -394,6 +499,7 @@ class EngineerCyclePanel(QWidget):
                                        for c in claims if c['kind'] in ('hypothesis', 'test'))
         self.last_result = result
         self._source.setText(text('src.both') if claims else text('src.engine'))
+        self.answered.emit()
 
     def _model_failed(self, job_id, code, _metrics):
         if job_id != self._job:
@@ -401,6 +507,7 @@ class EngineerCyclePanel(QWidget):
         self._stages.stop()
         self._btn_cancel.setVisible(False)
         self._source.setText(text('src.cancelled') if code == 'cancelled' else text('src.failed', code=code))
+        self.answered.emit()
 
     # -- the driver's opt-in: which local model, if any -----------------------------------------------------------
     def _show_ai(self):

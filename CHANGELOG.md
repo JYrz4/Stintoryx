@@ -1,5 +1,33 @@
 # Historial de cambios
 
+## Sin publicar
+
+- Nueva apariencia Glass, por defecto: grafito satinado, paneles de cristal oscuro, tipografía Encode Sans y un acento de marca que se elige en Vista (rojo, marfil o cobre). El cristal se calcula una vez por tamaño de ventana, sin desenfoque en vivo.
+- Barra lateral flotante de cristal, por grupos, con icono y nombre, que se puede plegar. Pestañas, botones y menús comparten el mismo acabado.
+- Inicio pasa a ser el centro de operaciones: evolución de tus sesiones en cada circuito y coche, mejor vuelta, mediana y regularidad, vueltas de la sesión, dónde se va el tiempo sobre el mapa cenital, siguiente paso, ensayos y objetivos pendientes y últimas sesiones. Solo usa vueltas verificadas, y una grabación que no está en el catálogo no se mezcla con el historial.
+- Los mapas de Inicio mantienen siempre la misma orientación y el trazado tiene más contraste. En pantallas ultrapanorámicas los paneles se reparten el ancho.
+- Telemetría compara dos vueltas sobre los mismos metros de pista: diferencia acumulada, velocidad, freno, acelerador, dirección, marcha y revoluciones, con cursor, zoom y zona compartidos. Una lista ordena los tramos donde se gana o se pierde tiempo y da sus cifras. La vuelta comparada puede ser de otra grabación del mismo circuito y coche. El botón de Inicio abre el tramo que recomienda.
+- Circuito es un mapa cenital con capas de velocidad, diferencia, frenada, acelerador y velocidad mínima. Elegir una zona en el mapa la elige en las gráficas, y al revés.
+- Varias grabaciones, nueva pestaña de Telemetría: reúne las vueltas de todas las sesiones de un circuito y coche, con su procedencia, y compara mejor vuelta, mediana, regularidad y consumo. Se ordena y se filtra, avisa de lo que cambió entre sesiones (tipo, clima y reglaje) y abre dos vueltas elegidas en Trazas. Usa el catálogo: solo lee las dos grabaciones que comparas.
+- Ingeniero pasa a ser una estación de trabajo en una sola página: situación del coche, conversación y ensayo. Basta con contar qué se nota; pregunta solo lo que falta y toma del contexto la Base y la grabación abierta cuando son compatibles.
+- El Ingeniero distingue problemas activos, por comprobar, resueltos y descartados. Entiende «ya no subvira» y pregunta antes de retirar nada. Una pregunta no se anota como sensación.
+- Cada afirmación del Ingeniero lleva su marca: medido, calculado, sensación, hipótesis, efecto esperado, regla general o resultado validado. Los tramos que respaldan un dato se abren en Telemetría.
+- El resultado y la decisión de un ensayo ya no aparecen elegidos de antemano en la estación. Las páginas anteriores del Ingeniero siguen en Herramientas.
+- Los canales de Telemetría se marcan en una fila sobre las gráficas, también en Circuito, que recuerda su propia elección.
+- Vista empieza con Apariencia clara, que cambia al tema Día y vuelve al oscuro que usabas.
+- Pulsar sobre un mapa o una gráfica ya no dibuja un recuadro azul. El recuadro aparece solo al usar el teclado.
+- La vista anterior queda en la pestaña Por tiempo. Detalle, Stint y Comparar A/B no cambian.
+- Canales visibles, paneles y tamaños de Telemetría se eligen y se recuerdan.
+- El resto de secciones usa los colores y controles nuevos; su composición no ha cambiado todavía.
+- La apariencia se elige en Vista. Los temas anteriores y su acento siguen disponibles en un submenú, y tu elección previa se conserva.
+- Acabado visual unificado: un solo lienzo, dos niveles de panel, controles iguales en todas las páginas y todas las secciones a la vista en la barra lateral. El overlay comparte escala entre barras y gráfica, estrena volante y deja la marca DEMO fuera de la curva; dibujarlo cuesta menos que antes.
+- Cambiar de tema actualiza también los paneles nativos, que conservaban los colores del tema anterior hasta reiniciar.
+- Overlay de pedales y volante: ventana siempre visible sobre LMU, con gráfica, barras y volante. Tres acabados (Motorsport Premium por defecto), perfiles Ligero y Estándar, atajos globales y página propia de ajustes. Funciona en un proceso aparte, con prioridad reducida en Ligero. Muestra una demostración marcada como DEMO hasta que autorizas la lectura de LMU, en cada sesión y de solo lectura. El resto de LIVE sigue bloqueado.
+- El Ingeniero responde sobre los datos del piloto: mejor vuelta, últimas carreras, consumo, diario, planes y grabaciones, en español e inglés. Cita la fuente, pregunta cuando hay varias opciones y enlaza con la página. Lee los archivos fuera del hilo de la interfaz y se puede cancelar.
+- Memoria del piloto en `config/relmu_memory.json`, incluida en los respaldos.
+- Geometría de trazado reutilizable por kilómetro y por curva.
+- Reconoce más expresiones habituales sobre el comportamiento del coche.
+
 ## 0.1.11 · Evaluación
 
 - Cierra los hallazgos de SECURITY-AUDIT-01: SQL con nombres de tabla externos, borrado amplio del instalador, política XML por codificación y Expat. Regresiones en `tests/test_security_fix_01.py`.

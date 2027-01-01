@@ -19,3 +19,6 @@ dist/
 /data/tracks/*/vertices.f32
 /data/tracks/*/vertices.json
 /data/tracks/*/vertices.*.tmp
+
+# Third-party models with unverified licences: local only
+/data/vehicles/

@@ -1,4 +1,5 @@
 """Button-driven synthetic preview. No audio backend, event bus or LIVE input."""
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QTableWidgetItem
 from stintoryx.radio import RadioPolicy
 from stintoryx.radio.preview import RadioPreview
@@ -13,16 +14,16 @@ class RaceRadioPanel(QWidget):
         area = QVBoxLayout(self)
         area.addWidget(text_label(tr('race_radio.notice')))
         run = QPushButton(tr('race_radio.run'));run.clicked.connect(self.run_demo)
-        area.addWidget(run)
+        area.addWidget(run, 0, Qt.AlignLeft)
         # RE-UX-UNIFY-01: the latest call stands out above the full log.
         self._last = text_label()
         self._last.setObjectName('SectionHeading')
         area.addWidget(self._last)
         self._table = read_only_table(('race_radio.time','race_radio.source','race_radio.message'))
-        area.addWidget(self._table)
+        area.addWidget(self._table, 1)
         self._status = text_label();area.addWidget(self._status)
         clear = QPushButton(tr('race_radio.clear'));clear.clicked.connect(self.clear)
-        area.addWidget(clear)
+        area.addWidget(clear, 0, Qt.AlignLeft)
         self.clear()
 
     def clear(self):

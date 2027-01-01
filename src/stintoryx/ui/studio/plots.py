@@ -1,9 +1,6 @@
 """Qt drawings for the existing TimelineModel and recorded path."""
-from functools import lru_cache
 from math import ceil, floor, log10
 
-from stintoryx.core.paths import APP_DIR
-from stintoryx.tracks.race_track_calibration import Centerline
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
@@ -13,8 +10,8 @@ from stintoryx.tracks.race_spatial_track import position_at
 from .skin import COLORS, blend, readable
 from .texts import ui
 
-CHANNEL_INK = {"Brake Pos": "#edaf91", "Throttle Pos": "#8ed5c8", "Engine RPM": "#c4b4e3",
-               "Steering Pos": "#e1cd9f", "Gear": "#9db9e8"}
+# Pedals take their inks from the theme, away from the loss and gain colours.
+CHANNEL_INK = {"Engine RPM": "#c4b4e3", "Steering Pos": "#e1cd9f", "Gear": "#9db9e8"}
 
 
 def tint(color, alpha):
@@ -102,7 +99,8 @@ class SignalPlot(CachedCanvas):
             self.update()
 
     def color(self):
-        color = CHANNEL_INK.get(self.series.name, COLORS["accent"])
+        pedal = {"Brake Pos": "brake", "Throttle Pos": "throttle"}.get(self.series.name)
+        color = COLORS[pedal] if pedal else CHANNEL_INK.get(self.series.name, COLORS["accent"])
         return readable(color, COLORS["bg_input"], COLORS["text"])
 
     def x(self, time):
@@ -148,7 +146,7 @@ class SignalPlot(CachedCanvas):
         lo, hi = (0, 100) if s.unit == "%" and s.y_lo >= 0 else (min(values), max(values))
         lo, hi, ticks = grid_domain(lo, hi if hi > lo else lo + 1)
         self.domain = (lo, hi)
-        p.setFont(QFont("Consolas", 9))
+        p.setFont(QFont("Bahnschrift", 9))
         for value in ((lo, hi) if self.mini else ticks):
             y = self.y(value)
             p.setPen(QPen(QColor(blend(COLORS["bg_input"], COLORS["border"], .64)), 1))
@@ -234,54 +232,36 @@ def mesh(p, width, height):
             p.drawPoint(x, y)
 
 
-@lru_cache(maxsize=1)
-def sarthe_reference():
-    try:
-        line = Centerline.load(APP_DIR / "data" / "tracks" / "sarthe_v1_1")
-    except (OSError, ValueError, KeyError):
-        return None
-    sampled = tuple((x, y) for x, y, _ in line.points[::6])
-    xs, ys = zip(*sampled)
-    return {"status": "ready", "bounds": (min(xs), min(ys), max(xs), max(ys)),
-            "segments": ({"points": sampled},), "start": line.start_finish}
-
-
 class TrackPortrait(CachedCanvas):
-    def __init__(self, model, portrait=False):
+    def __init__(self, model):
         super().__init__()
-        self.portrait = portrait
-        self.reference = None
         self.model, self.track, self.geometry = model, None, None
         self.setMinimumHeight(145)
         self.setAccessibleName(ui("Recorrido registrado"))
         model.cursor_changed.connect(self.update)
 
-    def bind(self, track, *, reference=None):
-        if self.track is not track or self.reference is not reference:
-            self.track, self.reference = track, reference
+    def bind(self, track):
+        if self.track is not track:
+            self.track = track
             self.cache_key = None
             self.update()
 
     def _point(self, x, y):
-        rotated, scale, mx, my = self.geometry
-        xx, yy = (y - my, x - mx) if rotated else (x - mx, -(y - my))
-        return QPointF(self.width() / 2 + xx * scale, self.height() / 2 + yy * scale)
+        scale, mx, my = self.geometry
+        return QPointF(self.width() / 2 + (x - mx) * scale, self.height() / 2 - (y - my) * scale)
 
     def _base(self, p):
         w, h = self.width(), self.height()
         mesh(p, w, h)
         self.geometry = None
-        live = self.track if self.track and self.track["status"] == "ready" else None
-        track = live or self.reference
+        track = self.track if self.track and self.track["status"] == "ready" else None
         if not track:
             empty(p, QRectF(self.rect()), "Trayectoria no disponible.")
             return
         xmin, ymin, xmax, ymax = track["bounds"]
         size_x, size_y = max(xmax - xmin, 1), max(ymax - ymin, 1)
-        rotated = (w > h * 1.05) != (size_x > size_y)
-        xx, yy = (size_y, size_x) if rotated else (size_x, size_y)
-        scale = min(max(w - 60, 12) / xx, max(h - 56, 12) / yy)
-        self.geometry = (rotated, scale, (xmin + xmax) / 2, (ymin + ymax) / 2)
+        scale = min(max(w - 60, 12) / size_x, max(h - 56, 12) / size_y)
+        self.geometry = (scale, (xmin + xmax) / 2, (ymin + ymax) / 2)
         path = QPainterPath()
         for chunk in track["segments"]:
             for index, point in enumerate(chunk["points"]):
@@ -299,7 +279,7 @@ class TrackPortrait(CachedCanvas):
             p.drawEllipse(pt, 4.7, 4.7)
         metres = next((n for n in (2000, 1000, 500, 250) if n * scale < 95), 100)
         p.setPen(QColor(COLORS["text_dim"]))
-        p.setFont(QFont("Consolas", 9))
+        p.setFont(QFont("Bahnschrift", 9))
         p.drawLine(QPointF(14, h - 15), QPointF(14 + metres * scale, h - 15))
         p.drawText(QPointF(21 + metres * scale, h - 11), f"{metres} m")
 

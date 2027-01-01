@@ -78,13 +78,14 @@ class GamePerformancePanel(QWidget):
         col.setSpacing(6)
         self._empty = _label(text('games.none'))
         col.addWidget(self._empty)
-        col.addWidget(_label(text('sec.last'), 'FutureHubSection'))
+        self._headings = [_label(text('sec.last'), 'FutureHubSection'), _label(text('sec.advice'), 'FutureHubSection')]
+        col.addWidget(self._headings[0])
         self._last = _label()
         self._frames = _label()
         self._invalid = _label()
         for w in (self._last, self._frames, self._invalid):
             col.addWidget(w)
-        col.addWidget(_label(text('sec.advice'), 'FutureHubSection'))
+        col.addWidget(self._headings[1])
         self._advice = _label()
         col.addWidget(self._advice)
         col.addStretch(1)
@@ -173,6 +174,8 @@ class GamePerformancePanel(QWidget):
         bad = [r for r in rows if GP.invalid_reason(r)]
         self._invalid.setText(text('invalid.count', n=len(bad)) if bad else '')
         self._invalid.setVisible(bool(bad))
+        self._headings[0].setVisible(bool(rows))
+        self._headings[1].setVisible(last is not None)
         if last is None:
             self._last.setText(text('last.no_valid') if rows else '')
             self._frames.setText('')

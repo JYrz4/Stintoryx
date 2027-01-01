@@ -113,6 +113,8 @@ class RaceSessionPanel(QWidget):
             content.setAutoFillBackground(False)
             grid = QGridLayout(content)
             grid.setSizeConstraint(QLayout.SetMinimumSize)
+            grid.setContentsMargins(4, 14, 12, 12)
+            grid.setHorizontalSpacing(28)
             self._work.addTab(scroll, title)
             return scroll, grid
 
@@ -194,7 +196,9 @@ class RaceSessionPanel(QWidget):
             line = QHBoxLayout()                 # two fields per row: less height at 1440p
             for i, (key, widget) in enumerate(row):
                 if i:
-                    line.addWidget(text_label(text(key)))
+                    second = text_label(text(key))
+                    second.setMinimumWidth(min(110, second.fontMetrics().horizontalAdvance(second.text()) + 4))
+                    line.addWidget(second)
                 line.addWidget(widget, 1)
             form.addRow(text(row[0][0]), line)
         self._kerbs.activated.connect(self._save_prefs)
@@ -208,6 +212,7 @@ class RaceSessionPanel(QWidget):
         self._feel.setAccessibleName(text('ses.h_feel'))
         self._feel.setMaximumHeight(90)
         feel.addWidget(self._feel)
+        self._planned_words = None                # the words a planned test already used
         self._read_words = None                   # V2-QA: the words the current proposals were made from
         self._feel.textChanged.connect(self._feel_changed)
         row = QHBoxLayout()
@@ -1508,7 +1513,7 @@ class RaceSessionPanel(QWidget):
         """What the cycle bar and the Engineer's answers may use: only what this page holds, nothing derived elsewhere."""
         setup = self._setup()
         read = self._read_words is not None and self._feel.toPlainText() == self._read_words \
-            and (self.pending is not None or self._read_words != getattr(self, '_planned_words', None))
+            and (self.pending is not None or self._read_words != self._planned_words)
         last = cycle.last_closed(self._past)
         candidate = self._get_setups()[1]
         context = self._linked_context()[1]

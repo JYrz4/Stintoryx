@@ -233,8 +233,19 @@ class ProductWindow(QMainWindow):
         from stintoryx.ui.widgets.race_engineer import RaceEngineerView
         self.race = RaceEngineerView(self, settings=self._settings)
         self.pc = PcPage()
+        from stintoryx.ui.overlay.page import OverlayPage
+        self.overlay = OverlayPage(self.race.history_panel.lmu_folders)
+        self.overlay.open_requested.connect(self._open_overlay_page)
         self.settings_page = SettingsPage(self._settings, self._language, self._set_monitor,
                                           history=self.race.history_panel)
+
+    def _open_overlay_page(self):
+        """Asked from the overlay's own menu: bring this window to the front on its page."""
+        self._show_overlay_page()
+        self.setWindowState(self.windowState() & ~Qt.WindowMinimized)
+        self.show()
+        self.raise_()
+        self.activateWindow()
 
     @staticmethod
     def _default_monitor(settings):
@@ -271,6 +282,7 @@ class ProductWindow(QMainWindow):
     def closeEvent(self, event):
         if self.race is not None:
             self.race.shutdown()
+            self.overlay.shutdown()
         if self._monitor is not None:
             self._monitor.stop()
             self._monitor = None
@@ -316,7 +328,7 @@ class MainWindow(ProductWindow):
         self._stack = QStackedWidget()
         self._group = QButtonGroup(self)
         self._group.setExclusive(True)
-        for index, (key, page) in enumerate((('nav.engineer', self.race), ('nav.pc', self.pc),
+        for index, (key, page) in enumerate((('nav.engineer', self.race), ('nav.overlay', self.overlay), ('nav.pc', self.pc),
                                               ('nav.settings', self.settings_page))):
             self._stack.addWidget(page)
             button = QPushButton(text(key))
@@ -335,3 +347,6 @@ class MainWindow(ProductWindow):
         outer.addWidget(self._stack, 1)
         self.setCentralWidget(root)
         self._start_monitor()
+
+    def _show_overlay_page(self):
+        self._group.button(self._stack.indexOf(self.overlay)).click()

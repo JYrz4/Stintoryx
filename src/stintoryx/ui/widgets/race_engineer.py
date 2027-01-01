@@ -1,7 +1,7 @@
 """Local LMU setup workbench. No game processes, APIs or setup writes."""
 from pathlib import Path
 from datetime import datetime, timezone
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QFileDialog, QTableWidget, QTableWidgetItem, QLineEdit, QComboBox, QHeaderView, QTabWidget, QInputDialog,
     QApplication)
@@ -24,14 +24,16 @@ from stintoryx.ui.widgets.race_setup_garage import SetupGarage, garage_key as _g
 
 
 class RaceEngineerView(QWidget):
+    engineer_opened = Signal(str, str)       # page and step asked for, also when that page was already the one shown
+
     def __init__(self, parent=None, *, journal_path=None, settings=None):
         super().__init__(parent)
         self._journal = Path(journal_path) if journal_path else JOURNAL_PATH
         self.setStyleSheet(
-            f"QTableWidget {{ background:{COLORS['bg_panel']}; color:{COLORS['text']}; "
+            f"QTableWidget {{ background:{COLORS['bg_input']}; color:{COLORS['text']}; "
             f"gridline-color:{COLORS['border']}; border:1px solid {COLORS['border']}; }}"
-            f"QHeaderView::section {{ background:{COLORS['bg_hover']}; color:{COLORS['text']}; "
-            f"padding:5px; border:1px solid {COLORS['border']}; }}")
+            f"QHeaderView::section {{ background:{COLORS['bg_panel']}; color:{COLORS['text_dim']}; "
+            f"padding:6px 8px; border:none; border-bottom:1px solid {COLORS['border']}; }}")
         self._folder = None
         self._base = self._candidate = None
         self._eligible = False   # exactly one existing parameter differs between the setups
@@ -374,6 +376,8 @@ class RaceEngineerView(QWidget):
         self._session.changed.connect(self._competition.refresh)       # driver, mode or Base: refresh() follows
         # ENGINEER-AI-01: the conversation reads the bar's labelled lines and hands remarks to Guided session
         self._cycle.extra = lambda: getattr(self._competition, 'chat_lines', {})
+        self._cycle.driver = self._driver_answers(journal_path)
+        self._cycle.link_requested.connect(self.open_link)
         self._live.plan_event = lambda: getattr(self._competition, 'current', None)   # PIT-WALL-02: its V3 plan
         self._cycle.words_requested.connect(self._words_to_session)
         self._cycle.report_heard.connect(self._v3.suggest_feel)       # ENGINEER-V4: chat -> A/B/A feeling
@@ -517,6 +521,7 @@ class RaceEngineerView(QWidget):
         self._engineer.stack.setCurrentIndex(self._ENGINEER_PAGES.index(page))
         if page == 'session' and step:
             self._session.show_step(step)
+        self.engineer_opened.emit(page, step)
 
     def _resume_test(self, record):
         """Continue a pending test after a restart: its own Base (same bytes and circuit) from the setups folder,
@@ -689,8 +694,23 @@ class RaceEngineerView(QWidget):
             elif path and session.get('telemetry') == 'compatible':
                 self._open_telemetry_for_session(str(path), expected_sha=sha)
 
+    def _driver_answers(self, journal_path):
+        """The Engineer's answers about the driver's own data; with a test journal everything sits next to it."""
+        from stintoryx.engineering.driver_answers import DriverAnswers, Sources
+        from stintoryx.engineering.driver_memory import MEMORY_PATH, DriverMemory
+        folder = self._journal.parent if journal_path else None
+        here = {} if folder is None else {k: folder / name for k, name in (
+            ('index_path', 'race_catalog_index.json'), ('events_path', 'race_events.json'),
+            ('engineer_log', 'race_engineer_sessions.json'), ('training_path', 'race_training.json'),
+            ('plans_path', 'strategy_plans.json'), ('profile_path', 'race_driver_profile.json'),
+            ('style_path', 'race_driver_style.json'), ('log_folder', 'race_logs'))}
+        lmu = self._lmu
+        return DriverAnswers(Sources(results_dir=lambda: lmu.install(refresh=True).folder('results'),
+                                     journal_path=self._journal, **here),
+                             memory=DriverMemory(folder / MEMORY_PATH.name if folder else MEMORY_PATH))
+
     def open_link(self, target):
-        """CHAT-CORE-02: where a central-chat answer points, through the navigation that already exists. Returns
+        """CHAT-CORE-02: where an answer about the driver's data points, through the navigation that already exists. Returns
         False when the target is malformed or no longer valid (nothing is opened then)."""
         if not isinstance(target, dict):
             return False
@@ -796,6 +816,7 @@ class RaceEngineerView(QWidget):
         engineer_v4.publish(None)
         self._cycle._worker.cancel()
         self._cycle._lister.cancel()
+        self._cycle._reader.shutdown()
         self._coach_page.shutdown()
 
     def closeEvent(self, event):

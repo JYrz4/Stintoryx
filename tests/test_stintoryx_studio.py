@@ -59,14 +59,14 @@ def test_standalone_recording_uses_native_selection_and_verified_laps(studio, tm
     assert view.page == 'telemetry' and view.stack.currentWidget() is view.native_area
     wait_for(lambda: len(view.data.laps) == 2)
     assert not view.race.history_panel._real_sessions
-    assert view.home.best.text() == '0:05.000'
+    assert view.home.best.text() == '0:05,000'
 
-    view.telemetry_nav.group.button(0).click()
+    view.telemetry_nav.group.button(2).click()
     assert view.stack.currentWidget() is view.analysis_area
-    view.analysis.scrub.setValue(5000)
-    assert view.analysis.inspector.time.text() != '—'
+    view.analysis.time.scrub.setValue(5000)
+    assert view.analysis.time.inspector.time.text() != '—'
     view.show_panel('context')
-    assert view.dock_inspector.time.text() == view.analysis.inspector.time.text()
+    assert view.dock_inspector.time.text() == view.analysis.time.inspector.time.text()
 
     compare = view.analysis.laps.count() - 1
     assert view.race._telemetry._lap_entries[compare]['kind'] == 'comparison'
@@ -157,7 +157,7 @@ def test_guided_workspaces_reflow_and_keep_the_test_flow(studio, tmp_path):
     digest = sha256(base.read_bytes()).digest()
     view.race.load_setup(base)
     view.resize(1024, 768)
-    view.navigate('engineer')
+    view.bridge.open_engineer('session')
     QTest.qWait(100)
     session = view.race._session
     assert view.race.width() <= view.native_area.viewport().width()
@@ -371,16 +371,16 @@ def test_signature_appearance_and_workspace_layout_persist(studio):
     view.change_look("cian")
     view.change_lanes(False)
     view.change_rail(True)
-    assert view.analysis.lanes is False and view.wordmark.isHidden()
+    assert view.analysis.time.lanes is False and view.wordmark.isHidden()
     assert view.layouts.settings.value("theme") == "silverstone"
     assert view.layouts.settings.value("text_scale") == "large"
     assert view.layouts.settings.value("accent") == "cian"
     view.change_workspace("analysis")
-    assert view.analysis.lanes is True
+    assert view.analysis.time.lanes is True
     view.change_workspace("session")
-    assert view.analysis.lanes is False
+    assert view.analysis.time.lanes is False
     view.restore_layouts()
-    assert view.analysis.lanes is True
+    assert view.analysis.time.lanes is True
 
     from stintoryx.ui.studio.skin import THEMES, LOOKS, luminance, palette_for
     for theme in THEMES.values():
@@ -388,3 +388,15 @@ def test_signature_appearance_and_workspace_layout_persist(studio):
             palette = palette_for(theme, accent)
             luma = sorted(luminance(palette[key]) for key in ("accent", "bg_panel"))
             assert (luma[1] + .05) / (luma[0] + .05) >= 4.5
+
+
+def test_theme_change_carries_the_sheets_baked_by_native_panels(studio):
+    from PySide6.QtWidgets import QWidget
+    from stintoryx.ui.studio.skin import COLORS
+    view = studio[0] if isinstance(studio, tuple) else studio
+    view.change_theme("apex")
+    dark = {COLORS[key].lower() for key in ("bg_panel", "text", "text_dim", "border")}
+    view.change_theme("silverstone")
+    sheets = [child.styleSheet().lower() for child in view.findChildren(QWidget)]
+    assert not [sheet for sheet in sheets if any(color in sheet for color in dark)]
+    assert any(COLORS["text"].lower() in sheet for sheet in sheets)

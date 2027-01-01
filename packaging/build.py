@@ -42,6 +42,7 @@ PUBLIC_EXCLUDE = ('stintoryx.engineering._engineer_model_prompts',
 SOURCE_URL = 'https://github.com/JYrz4/Stintoryx'
 PUBLIC_TRACK = 'data/tracks/sarthe_v1_1'
 PUBLIC_ASSETS = ('assets/ui/check.svg', 'assets/ui/chevron_down.svg', 'assets/ui/stintoryx.ico',
+                 'assets/ui/EncodeSans.ttf',
                  'assets/tracks/circuit_de_la_sarthe/corners.json')
 # Standard-library modules the uncompiled PySide6/Shiboken6 code imports at run time (compiled code never asks).
 QT_RUNTIME_STDLIB = ('inspect', 'typing', 'enum', 'functools', 'collections', 'textwrap',

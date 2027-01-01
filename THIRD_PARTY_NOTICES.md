@@ -13,6 +13,7 @@ Los componentes de terceros y los conjuntos de datos geográficos conservan sus 
 | psutil | 7.2.2 | **BSD-3-Clause** | Métricas de procesos y sistema. Texto en `packaging/licenses/psutil-BSD-3-Clause.txt`. |
 | Nuitka (biblioteca de ejecución) | 4.4 | **AGPL-3.0** con *Nuitka Runtime Library Exception 1.0* | Herramienta de compilación y runtime. Texto en `packaging/licenses/nuitka-runtime-library-exception.txt`. |
 | Inno Setup | 6.7.4 | **Inno Setup License** | Empaquetador del instalador de Windows; cargador sin modificar. [jrsoftware.org](https://jrsoftware.org/). |
+| Encode Sans (tipografía variable, ejes `wdth` y `wght`) | Google Fonts, fuente `6407de8` | **SIL OFL 1.1** | © 2020 The Encode Project Authors, con nombre de fuente reservado «Encode Sans». Archivo `assets/ui/EncodeSans.ttf` sin modificar, SHA-256 `7735320abb63a1022d086c938872dae32754db733ecd4dcd402f2a445cbeb43f`. Se carga solo dentro de Stintoryx y no se instala en Windows. Texto en `packaging/licenses/EncodeSans-OFL-1.1.txt`. Una versión modificada debe cambiar de nombre. |
 | pytest / ordered-set / zstandard | 9.1.1 / 4.1.0 / 0.25.0 | MIT / MIT / BSD-3-Clause | Solo desarrollo y compilación (`requirements-dev.txt`). No se distribuyen en la aplicación compilada. |
 | Microsoft Visual C++ Redistributable x64 | v14 | Términos de Microsoft | **Prerrequisito externo**, descargable desde Microsoft. Sus DLL no se redistribuyen en los paquetes públicos de Stintoryx. |
 

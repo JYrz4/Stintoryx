@@ -405,7 +405,7 @@ class SetupGarage(QWidget):
             f"QPushButton#RaceGarageStep {{ padding:0; min-height:22px; background:transparent; "
             f"border:1px solid transparent; color:{c['text_dim']}; font-weight:700; }}"
             f"QPushButton#RaceGarageStep:hover {{ color:{c['accent']}; border-color:{c['accent']}; }}"
-            f"QLabel#RaceGarageValue {{ font-family:Consolas, monospace; font-weight:600; color:{c['text']}; "
+            f"QLabel#RaceGarageValue {{ font-family:Bahnschrift, 'Segoe UI'; font-weight:600; color:{c['text']}; "
             f"background:{c['bg_input']}; border:1px solid {c['border']}; border-radius:4px; padding:2px 8px; }}"
             f"QLabel#RaceGarageValue[hypothetical=\"true\"] {{ color:{c['warn']}; border-color:{c['warn']}; "
             f"font-style:italic; }}"

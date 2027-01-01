@@ -5,7 +5,7 @@ from stintoryx.i18n import current_language
 
 TEXTS = {
     'es-ES': {
-        'nav.engineer': 'Ingeniero', 'nav.pc': 'Rendimiento del PC', 'nav.settings': 'Ajustes',
+        'nav.engineer': 'Ingeniero', 'nav.overlay': 'Overlay de pedales', 'nav.pc': 'Rendimiento del PC', 'nav.settings': 'Ajustes',
         'tagline': 'Ingeniero de carrera offline para Le Mans Ultimate',
         'settings.title': 'Ajustes',
         'settings.language': 'Idioma de la interfaz',
@@ -24,7 +24,9 @@ TEXTS = {
         'settings.privacy': 'Privacidad',
         'settings.privacy_note': 'Stintoryx analiza los archivos de LMU en modo de solo lectura y guarda tus datos en '
         'este PC. El monitor de rendimiento puede medir la latencia con un ping ICMP a un servidor al que ya se '
-        'conecta LMU. Puedes desactivar el monitor en Ajustes. El Ingeniero usa reglas locales, sin modelos de IA.',
+        'conecta LMU. Puedes desactivar el monitor en Ajustes. El Ingeniero usa reglas locales, sin modelos de IA. '
+        'El overlay lee tus pedales y tu volante de la memoria de LMU solo si lo autorizas en cada sesión; no guarda '
+        'ni envía esos datos.',
         'settings.legal': 'Licencias y avisos', 'settings.open_legal': 'Ver licencias de terceros',
         'settings.disclaimer': 'Stintoryx es software libre: © 2026 JYrz4 (Stintoryx), licencia GNU AGPL versión 3 (AGPL-3.0-only), sin ninguna garantía. '
         'Puedes redistribuirlo y modificarlo con sus condiciones. El texto completo está en LICENSE.txt, en la carpeta del '
@@ -50,7 +52,7 @@ TEXTS = {
         'pc.off': 'La medición del rendimiento está desactivada.', 'pc.toggle': 'Medir el rendimiento mientras juego',
     },
     'en-US': {
-        'nav.engineer': 'Engineer', 'nav.pc': 'PC performance', 'nav.settings': 'Settings',
+        'nav.engineer': 'Engineer', 'nav.overlay': 'Input overlay', 'nav.pc': 'PC performance', 'nav.settings': 'Settings',
         'tagline': 'Offline race engineer for Le Mans Ultimate',
         'settings.title': 'Settings',
         'settings.language': 'Interface language',
@@ -69,7 +71,9 @@ TEXTS = {
         'settings.privacy': 'Privacy',
         'settings.privacy_note': 'Stintoryx reads LMU files without modifying them and saves your data on this PC. '
         'The performance monitor may measure latency with an ICMP ping to a server LMU already connects to. '
-        'You can switch monitoring off in Settings. The Engineer uses local rules, with no AI models.',
+        'You can switch monitoring off in Settings. The Engineer uses local rules, with no AI models. '
+        'The overlay reads your pedals and steering from LMU memory only if you authorize it in each session; it never '
+        'saves or sends that data.',
         'settings.legal': 'Licences and notices', 'settings.open_legal': 'View third-party licences',
         'settings.disclaimer': 'Stintoryx is free software: © 2026 JYrz4 (Stintoryx), GNU AGPL version 3 licence (AGPL-3.0-only), with no warranty. '
         'You may redistribute and modify it under its terms. The full text is in LICENSE.txt, in the program folder, and the '

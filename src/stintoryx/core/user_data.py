@@ -29,7 +29,9 @@ PERSONAL = ('config/race_trials.json', 'config/race_engineer_sessions.json', 'co
             'config/engineer_ai.json',                # ENGINEER-AI-02: the driver's local-model opt-in
             'config/race_training.json',              # PERFORMANCE-COACH-01: training goals and conclusions
             'config/race_driver_style.json',          # ENGINEER-V3: the driver's declared style and its history
+            'config/relmu_memory.json',               # what the driver asked the Engineer's conversation to remember
             'config/gaming_profiles.json',            # GAMING-01: the owner's profile per game
+            'config/input_overlay.json',              # input overlay preferences (never the LMU authorization)
             'config/games.json',                      # the owner's game library
             'data/race_track_references.json')        # RE-TRACK-REFERENCE-V2.1: manual track references
 PERSONAL_FOLDERS = ('data/race_logs',        # RACE-LOG-01: every file inside is personal data

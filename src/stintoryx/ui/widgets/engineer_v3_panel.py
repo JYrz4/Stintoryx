@@ -30,6 +30,7 @@ def _coach(key, **kw):
 
 
 class EngineerV3Panel(QFrame):
+    evaluated = Signal()                     # the A/B/A reading on screen changed (its runs are read apart)
     open_evidence = Signal(dict)
 
     def __init__(self, session_panel, coach_page, style_path=v3.STYLE_PATH, parent=None):
@@ -742,6 +743,7 @@ class EngineerV3Panel(QFrame):
             if self._studio_maneuvers is not None:
                 self._studio_maneuvers.bind()
             self._aba.setText(text('aba_stale'))
+            self.evaluated.emit()
             return None
         infos = {s.file_sha256: s for s in self._ses._sessions()}
         objective = self._ses._objective.currentData()
@@ -798,6 +800,7 @@ class EngineerV3Panel(QFrame):
             if self._studio_maneuvers is not None:
                 self._studio_maneuvers.bind()
             self._aba.setText(text('aba_stale'))
+            self.evaluated.emit()
             return None
         card = getattr(self, '_aba_card', None) or {}
         pending = self._ses.pending or {}
@@ -940,6 +943,7 @@ class EngineerV3Panel(QFrame):
         if self._studio_maneuvers is not None:
             self._studio_maneuvers.bind((sh or {}).get('comparison'))
         self._aba.setText('\n'.join(lines))
+        self.evaluated.emit()
 
     # -- 4 · keep the learning --------------------------------------------------------------------------------------
     def keep(self):

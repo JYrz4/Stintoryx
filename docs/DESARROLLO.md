@@ -49,7 +49,7 @@ Los preparadores conservan las preferencias y no descargan modelos.
   compatibles puedes establecer `PIP_NO_INDEX=1` y `PIP_FIND_LINKS` con esa ruta y ejecutar el mismo preparador.
 - **El arranque gráfico se cierra.** Ejecuta `.venv\Scripts\python.exe run_stintoryx.py` en una
   consola. Revisa el mensaje y el registro en `%LOCALAPPDATA%\Stintoryx\logs`.
-- **No se indexan archivos de LMU.** Comprueba la ruta en Ajustes y abre una copia cerrada de la
+- **No se indexan archivos de LMU.** Comprueba la ruta en Configuración y abre una copia cerrada de la
   grabación que quieras analizar. Los resultados y reglajes se abren en sus herramientas.
 - **No encuentra C++ o Inno Setup.** Revisa los componentes del compilador y la variable
   `STINTORYX_ISCC` en [Compilar los paquetes](#compilar-los-paquetes).
@@ -101,7 +101,9 @@ Si distribuyes una versión modificada, publica su código bajo AGPL-3.0-only, c
 ## Ramas y versiones
 
 - **`main`** conserva el código consolidado, incluida la evaluación verificada más reciente.
-- **`develop`** parte de ese código consolidado y reúne los cambios de futuras versiones.
+- **`dev/update`** reúne el código en desarrollo para evaluación. La exportación pública parte de
+  `main` y excluye prototipos, datos de entrenamiento y el proveedor experimental de modelos.
+  La versión interna del programa puede coincidir con la última entrega mientras se desarrolla la siguiente.
 - **`feature/*`** y **`fix/*`** sirven para cambios que requieren aislamiento. Integra el trabajo
   revisado en la rama objetivo y prescinde de ramas exclusivas para pruebas, documentos o binarios.
 - Las etiquetas `vX.Y.Z` identifican la revisión exacta de cada entrega. Conserva las etiquetas

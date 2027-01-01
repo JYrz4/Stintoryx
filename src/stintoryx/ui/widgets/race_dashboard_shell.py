@@ -67,16 +67,12 @@ def nav_qss():
         f"QLabel#RaceCardHint {{ color:{COLORS['text_dim']}; font-size:11px; }}"
         f"QLabel#RaceCardHint[partial=\"true\"] {{ color:{COLORS['warn']}; }}"
         f"QLabel#RaceGarageDiff {{ color:{COLORS['accent']}; font-weight:600; }}"
-        f"QPushButton#RaceNavButton {{ background:{COLORS['bg_panel']}; color:{COLORS['text_dim']}; "
-        f"border:1px solid {COLORS['border']}; border-radius:8px; padding:7px 14px; font-weight:600; }}"
-        f"QPushButton#RaceNavButton:hover {{ color:{COLORS['text']}; border-color:{COLORS['accent']}; }}"
-        f"QPushButton#RaceNavButton:checked {{ color:{COLORS['text']}; background:{COLORS['bg_active']}; "
-        f"border:1px solid {COLORS['accent']}; border-bottom:2px solid {COLORS['accent']}; }}"
-        f"QPushButton#RaceNavButton[compact=\"true\"] {{ padding:3px 8px; }}"
-        # The checked 2 px bottom border took 1 px over the minimum height the global QSS
-        # min-height grants, so tight layouts clipped it; the padding gives that pixel back.
-        f"QPushButton#RaceNavButton:checked {{ padding-bottom:6px; }}"
-        f"QPushButton#RaceNavButton[compact=\"true\"]:checked {{ padding-bottom:2px; }}")
+        f"QPushButton#RaceNavButton {{ background:transparent; color:{COLORS['text_dim']}; border:none; "
+        f"border-bottom:2px solid transparent; border-radius:0; padding:7px 12px; font-weight:600; }}"
+        f"QPushButton#RaceNavButton:hover {{ color:{COLORS['text']}; background:{COLORS['bg_panel']}; }}"
+        f"QPushButton#RaceNavButton:checked, QPushButton#RaceNavButton:focus {{ color:{COLORS['text']}; "
+        f"border-bottom:2px solid {COLORS['accent']}; }}"
+        f"QPushButton#RaceNavButton[compact=\"true\"] {{ padding:3px 8px; }}")
 
 
 class RaceDashboardShell(QWidget):
@@ -87,11 +83,10 @@ class RaceDashboardShell(QWidget):
         self.setStyleSheet(
             nav_qss() +
             # The native tab pane stayed light in dark themes, under theme-coloured text.
-            f"#RaceDashboardShell QTabWidget::pane {{ background:{COLORS['bg_panel']}; "
-            f"border:1px solid {COLORS['border']}; border-radius:10px; }}"
-            f"#RaceDashboardShell QTabBar::tab {{ background:{COLORS['bg_hover']}; color:{COLORS['text_dim']}; "
-            f"border:1px solid {COLORS['border']}; padding:5px 12px; }}"
-            f"#RaceDashboardShell QTabBar::tab:selected {{ background:{COLORS['bg_active']}; color:{COLORS['text']}; "
+            f"#RaceDashboardShell QTabWidget::pane {{ background:transparent; border:none; }}"
+            f"#RaceDashboardShell QTabBar::tab {{ background:transparent; color:{COLORS['text_dim']}; "
+            f"border:none; border-bottom:1px solid {COLORS['border']}; padding:6px 12px; }}"
+            f"#RaceDashboardShell QTabBar::tab:selected {{ color:{COLORS['text']}; "
             f"border-bottom:2px solid {COLORS['accent']}; }}")
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)

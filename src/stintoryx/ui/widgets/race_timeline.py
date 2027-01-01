@@ -551,13 +551,13 @@ class TimelineView(QWidget):
                 background-color: {field};
             }}
             QLabel#RaceRangeLabel {{
-                font-family: 'Consolas', 'JetBrains Mono', 'Segoe UI Mono', monospace;
+                font-family: 'Bahnschrift', 'Segoe UI';
                 font-size: 11px;
                 color: {text_dim};
                 padding-left: 6px;
             }}
             QLabel#RaceTimelineReadout {{
-                font-family: 'Consolas', 'JetBrains Mono', 'Segoe UI Mono', monospace;
+                font-family: 'Bahnschrift', 'Segoe UI';
                 font-size: 11px;
                 font-weight: 600;
                 color: {accent};

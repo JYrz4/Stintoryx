@@ -51,40 +51,60 @@ def _plain(text):
 
 _BRAKE = r'(?:\bfren|brak)\w*'
 _UNSETTLED = (r'(?:inestab|nervios|se mueve|bloque|se cruza|\bculea|se (?:me )?(?:pone|va) de lado|unstable|nervous|lock|'
-              r'moves)\w*')
+              r'moves|descontrol|descoloca|desestabiliz|serpentea|squirm|swap ends)\w*')
 # ENG-A: natural wording = WHO (rear / front of the car) + WHAT (it goes, escapes, won't turn...), either order.
 _REAR = r'(?:trasera|cola|zaga|parte de atras|\bculo\b|\bde atras\b|rear\b|back end|\btail\b)'
 _REAR_GOES = (r'(?:se (?:me )?(?:va|escapa|descoloca|suelta|gira|cruza|desliza|mueve)|suelt[oa]|pierd\w*|perder|'
               r'quiere adelantar\w*|adelanta\w*|mantener|sujetar|controlar|flota\w*|baila\w*|latigazo|coletea\w*|'
               r'derrapa\w*|gira demasiado|no se agarra|steps? out|comes? (?:around|round)|is loose|snaps?|'
-              r'gets? away|squirm\w*)')
-_FRONT = r'(?:morro|delante\w*|tren delantero|frontal|\bfront\b|\bnose\b)'
+              r'gets? away|squirm\w*|(?:no (?:tengo|hay|tiene)|sin) agarre|no (?:me )?agarra\w*|resbala\w*|slid(?:es?|ing)|'
+              r'all over the place|(?:no|lacks?) grip|los(?:e|es|ing) (?:the|my))')
+_FRONT = r'(?:morro|delante\w*|tren delantero|frontal|(?<!\bin )\bfront\b|\bnose\b)'
 _FRONT_GOES = (r'(?:no (?:entra|gira|muerde|tiene agarre)|se (?:me )?(?:va|abre)|empuja|falta\w*|le falta|washes? out|'
-               r'(?:won|doesn|don).?t bite)')
+               r'(?:won|doesn|don).?t (?:bite|grip)|no (?:me )?agarra\w*|(?:no (?:tengo|hay|tienen)|sin) agarre|resbala\w*|'
+               r'gives? up|slid(?:es?|ing)|(?:no|lacks?) (?:grip|bite))')
+# ENG-LEX-01: the car does not follow the steering ("sigue recto", "me voy ancho"). "Largo" alone is left out: it
+# is also a late braking point, or fuel.
+_WIDE = (r'(?:sig(?:ue|o)|se (?:me )?va|me voy) (?:todo )?(?:recto|de frente)\b(?! a (?:box|pit))|'
+         r'(?:me voy|se (?:me )?va|irme|irse) (?:\w+ )?ancho\b(?! para dejar)|(?:runs?|running|go(?:es)?|going|drifts?) (?:\w+ )?wide\b(?! to let)|'
+         r'(?:volante|direccion) y (?:el coche )?(?:no (?:pasa|hace) nada|no (?:gira|responde)|ni se inmuta)|'
+         r'no (?:llego|llega) al (?:vertice|apex)|can.?t (?:get|make|hit|reach) .{0,20}apex|'
+         r'(?:levantar|soltar gas|frenar mas) para que (?:el coche )?(?:entre|gire)')
+# "The car in front spins", "el de atrás me adelanta": a symptom right after this subject is not the driver's car.
+_OTHER_CAR = re.compile(r'(?:y |and )?(?:(?:el|un|the|a) )?(?:rival\b|(?:coche )?de (?:delante|atras)\b|'
+                        r'car (?:in front|ahead|behind)\b)')
+_CALM_BRAKING = re.compile(rf'\b(?:no|nunca|never|not|doesn.?t) (?:se )?(?:me )?{_UNSETTLED}')   # "freno y no se cruza"
 _SYMPTOMS = (
-    ('braking_instability', rf'{_UNSETTLED}.{{0,25}}{_BRAKE}|{_BRAKE}.{{0,25}}{_UNSETTLED}'),
-    ('understeer', r'subvira\w*|no (?:quiere )?gira\w*|cuesta girar|empuja de delante|falta (?:de )?rotacion|no rota\b|'
-                   r'(?:le )?cuesta rotar|se (?:me )?abre la trazada|el coche se abre\b|no (?:consigo|puedo) cerrar|'
+    ('braking_instability', rf'{_UNSETTLED}.{{0,25}}{_BRAKE}|{_BRAKE}(?: en (?:linea )?recta)?.{{0,25}}{_UNSETTLED}'),
+    ('understeer', r'subvira\w*|no (?:me )?(?:quiere )?(?:gira\w*|meterse)|cuesta girar|'
+                   r'empuja de delante|falta (?:de )?rotacion|'
+                   r'no rota\b|(?:le )?cuesta rotar|se (?:me )?abre la trazada|el coche se abre\b|no (?:consigo|puedo) cerrar|'
                    r'tarda (?:mucho )?en meterse|no se mete|no (?:consigo|logro) que (?:el coche )?gire|'
-                   rf'{_FRONT}.{{0,12}}{_FRONT_GOES}|{_FRONT_GOES}.{{0,12}}{_FRONT}|'
+                   rf'{_FRONT}.{{0,12}}{_FRONT_GOES}|{_FRONT_GOES}.{{0,12}}{_FRONT}|{_WIDE}|'
                    r'understeer\w*|\bpush(?:es|ing)?\b|plow\w*|won.?t turn|lacks? rotation|doesn.?t turn'),
     ('oversteer', r'sobrevira\w*|se va de (?:atras|cola)|suelta de atras|trasera (?:suelta|nerviosa|se va)|\bculea|'
                   r'\btrompo|\bcoletea\w*|latigazo|rota demasiado|sobre ?rota\w*|pivota demasiado|'
-                  rf'{_REAR}.{{0,20}}{_REAR_GOES}|{_REAR_GOES}.{{0,20}}{_REAR}|'
+                  rf'{_REAR}.{{0,20}}{_REAR_GOES}|{_REAR_GOES}.{{0,20}}{_REAR}|\batras {_REAR_GOES}|'
+                  r'(?:se (?:me )?pone|se (?:me )?va|me pongo|me voy) de lado|contravolant\w*|counter.?steer\w*|opposite lock|'
+                  r'swap ends|\b(?:i|car|it|we)(?: (?!wheel|tyre|tire)\w+){0,2} spin(?:s|ning)?\b|\bspun\b|'
                   r'oversteer\w*|\bloose\b|rear (?:steps out|is loose|snaps)|\bsnap\w*'),
     ('traction', r'patina\w*|(?:falta|sin|poca|mala) (?:de )?traccion|wheel ?spin|(?:no|poor|bad|lack of) traction|'
                  r'(?:poner|meter) (?:la )?potencia|potencia en el suelo|power down|giran? en vacio|'
+                 r'no (?:me )?tracciona\w*|tracciona\w* (?:muy )?(?:mal|poco|fatal)|ruedas (?:me )?derrapa\w*|'
+                 r'(?:wheels?|tyres?|tires?) (?:\w+ )?spin\w*|'
                  r'se (?:me )?encienden las (?:ruedas )?traseras|(?:pierdo|falta|sin|poca) (?:de )?motricidad'),
     ('slow_response', r'direccion.{0,15}(?:lenta|perezosa|vaga|pesada)|perezos\w*|tarda en (?:responder|reaccionar|girar)|'
                       r'\blazy\b|sluggish|slow (?:to respond|response|steering)'),
     ('kerbs', r'piano\w*|kerb\w*|bordillo\w*|\bcurbs?\b'),
     ('low_confidence', r'no me fio|no confio|poca confianza|sin confianza|falta (?:de )?confianza|insegur\w*|'
+                       r'no (?:tengo|siento|hay|(?:me )?(?:da|transmite)) (?:\w+ )?confianza|me da (?:\w+ )?miedo|not confident|'
                        r'no confidence|don.?t trust|lack of confidence|low confidence'),
     ('instability', r'inestab\w*|nervios\w*|\bunstable\b|\bnervous\b'),
 )
 _PHASES = (('entry', r'entrada|al entrar|turn.?in|\bentry\b|inicio de (?:la )?curva|al girar|' + _BRAKE),
            ('mid', r'vertice|apoyo|(?:medio|mitad|centro) de (?:la |las )?curvas?|mid.?corner|\bapex\b|\bmid\b'),
            ('exit', r'salida|saliendo|al salir|al acelerar|acelerando|dar gas|pedal a fondo|\bexit\b|on (?:the )?throttle|'
+                    r'abr(?:o|ir|iendo) gas|pis(?:o|ar|ando) el (?:acelerador|gas)|way out|'
                     r'on (?:the )?power'))
 _AREAS = (('braking', _BRAKE), ('traction', r'traccion|traction'), ('rotation', r'rotacion|\brota\b|rotation'),
           ('steering', r'direccion|steering|respuesta|response'), ('stability', r'estabil\w*|stab\w*'),
@@ -96,13 +116,15 @@ _SPEED = (('low', r'(?:curvas?|zonas?|chicanes?|las?|una)(?: \d{1,2})? lentas?\b
                    r'high.?speed'))
 _GOOD = re.compile(r'\b(?:bien|buen[ao]?s?|perfect\w*|genial|mejor|good|great|fine|well|better|solid[ao]?)\b')
 _BAD_KERB = re.compile(r'salta|rebota|\bbota|pega|golpe|inestab|\bmal\b|dur[oa]|seco|bounc|unsettl|unstab|harsh|kick|jump|'
-                       r'\bbad\b|stiff|crash')
+                       r'\bbad\b|stiff|crash|desestabiliz|descoloca|descontrol|sal\w+ (?:volando|disparad)|lanza|launch|upset')
 _NEG = re.compile(r'(?:\b(?:no|ni|sin|ya no|nada de|not|no longer|without|never|nunca|neither|nor|doesn.?t|don.?t|'
                   r'isn.?t|won.?t|didn.?t|does not|is not)\b\W+(?:\w+\W+){0,2})$')
 # "la trasera ya no se desliza": a negation BETWEEN who and what; symptoms said with "no" ("no se agarra",
 # "no entra", "no gira"...) are not negations.
-_INNER_NEG = re.compile(r'\b(?:ya no|nunca|never|no longer|not|doesn.?t(?! bite)|isn.?t)\b|'
-                        r'\bno\b(?! (?:se agarra|entra|gira|muerde|tiene agarre|quiere|rota|consigo|logro|puedo|se mete))')
+_INNER_NEG = re.compile(r'\b(?:ya no|nunca|never|no longer|not|doesn.?t(?! (?:bite|grip|turn))|isn.?t)\b|'
+                        r'\bno\b(?! (?:se agarra|entra|gira|muerde|tiene agarre|quiere|rota|consigo|logro|puedo|se mete|'
+                        r'(?:me )?agarra|(?:tengo|hay|tienen) agarre|me (?:gira|quiere|tracciona)|tracciona|llega|llego|'
+                        r'responde|pasa nada|hace nada|traction|grip|bite))')
 _CORNER = re.compile(r'\b(?:c|t|curva|turn|corner)\s?(\d{1,2})\b')
 _SPLIT = re.compile(r'[.;\n!?]+|,|\b(?:pero|aunque|but|although|however|sin embargo)\b')
 # ENG-CTX: conditions the driver DECLARES (SUBJECTIVE: they locate a remark, they never prove a cause).
@@ -236,19 +258,24 @@ def _parse_sensations(text, track=None):
         plain = _plain(clause)
         if not plain:
             continue
+        other = _OTHER_CAR.match(plain)
         found = []                      # (name, match)
         for name, rx in _SYMPTOMS:
             m = re.search(rx, plain)
             if not m or (name == 'instability' and any(n for n, _ in found)):
                 continue
+            if other and m.start() <= other.end() + 1:
+                continue
             if name in ('understeer', 'oversteer') and any(n == 'braking_instability' for n, _ in found):
                 continue
             negated = (not m.group(0).startswith('no ') and _NEG.search(plain[:m.start()])) or (
-                name in ('oversteer', 'understeer', 'traction') and _INNER_NEG.search(m.group(0)))
+                name in ('oversteer', 'understeer', 'traction') and _INNER_NEG.search(m.group(0))) or (
+                name == 'braking_instability' and _CALM_BRAKING.search(m.group(0)))
             if name == 'kerbs':
-                if negated or (_GOOD.search(plain) and not _BAD_KERB.search(plain)):
+                bad = [b for b in _BAD_KERB.finditer(plain) if not _NEG.search(plain[:b.start()])]
+                if negated or (not bad and (_GOOD.search(plain) or _BAD_KERB.search(plain))):   # "no me desestabilizan"
                     positives.append({'area': 'kerbs', 'text': clause[:160]})
-                elif _BAD_KERB.search(plain):
+                elif bad:
                     found.append((name, m))
                 else:
                     questions.append('kerbs_how')

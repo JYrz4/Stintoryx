@@ -11,7 +11,7 @@ def begin(widget, ink="text_dim"):
     p = QPainter(widget)
     p.setRenderHint(QPainter.Antialiasing)
     p.fillRect(widget.rect(), QColor(COLORS["bg_input"]))
-    p.setFont(QFont("Consolas", 9))
+    p.setFont(QFont("Bahnschrift", 9))
     p.setPen(QColor(COLORS[ink]))
     return p
 

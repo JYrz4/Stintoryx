@@ -100,7 +100,7 @@ def test_brand_strings_no_longer_say_nexo():
         assert not [k for k, v in table.items() if isinstance(v, str) and rx.search(v)]
 
 
-def test_main_window_starts_with_three_pages_and_closes_cleanly():
+def test_main_window_starts_with_its_pages_and_closes_cleanly():
     from PySide6.QtWidgets import QApplication
     app = QApplication.instance() or QApplication([])
     from stintoryx.core.settings_service import SettingsService
@@ -116,7 +116,7 @@ def test_main_window_starts_with_three_pages_and_closes_cleanly():
             FakeMonitor.stopped += 1
 
     window = MainWindow(settings=SettingsService(), monitor_factory=lambda s: FakeMonitor())
-    assert window._stack.count() == 3 and FakeMonitor.started == 1
+    assert window._stack.count() == 4 and FakeMonitor.started == 1
     window._set_monitor(False)
     assert FakeMonitor.stopped == 1 and not window.pc.off.isHidden()
     window.close()

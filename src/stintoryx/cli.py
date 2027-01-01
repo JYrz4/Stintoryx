@@ -21,7 +21,8 @@ LEGACY_WORKERS = {
     'core.strategy_v3': 'stintoryx.strategy.strategy_v3',
 }
 DEMO_WORKERS = frozenset({'stintoryx.live.__main__', 'stintoryx.live.synthetic'})
-WORKER_MODULES = frozenset(LEGACY_WORKERS.values()) | DEMO_WORKERS
+OVERLAY_WORKER = 'stintoryx.ui.overlay.worker'
+WORKER_MODULES = frozenset(LEGACY_WORKERS.values()) | DEMO_WORKERS | {OVERLAY_WORKER}
 
 
 def _run_worker(module: str) -> int:

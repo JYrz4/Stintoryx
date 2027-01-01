@@ -7,18 +7,20 @@ releases the read-only DuckDB connection, so no cooperative interruption is need
 
 Request (one line):
     {"mode": "scan", "files": [str], "directory": str | null, "language": "es-ES"}
-    {"mode": "laps", "requests": [{"path": str, "lap_uid": str, "sha256": str}], "language": ...}
+    {"mode": "laps", "requests": [{"path": str, "lap_uid": str, "sha256": str}], "language": ..., "channels": bool}
     {"mode": "lab", ...}  (PERFORMANCE-COACH-02, see run_lab)
     (lap_uid here is the segment id inside the file, without the "<sha256>:" catalog prefix)
 Response lines:
     {"type": "progress", "done": int, "total": int}
     {"type": "session", "session": RealSessionInfo.to_dict()}
     {"type": "lap", "index": int, "lap": {...}, "file_sha256": str, "session_metadata": {...},
-     "boundaries_verified": bool, "distance_origin_verified": bool}
+     "boundaries_verified": bool, "distance_origin_verified": bool,
+     "channels": [timeline channel and event entries, cut to the lap]}   (only when the request asks for them)
     {"type": "lap", "index": int, "error": "file_changed" | "lap_missing" | "lap_ambiguous" | "read_failed"}
     {"type": "error", "reason": "missing_dependency" | "read_failed"}
     {"type": "done"}
 """
+from bisect import bisect_right
 import json
 from pathlib import Path
 import sys
@@ -43,7 +45,24 @@ def run_scan(request, out):
         _emit(out, {'type': 'progress', 'done': done, 'total': len(paths)})
 
 
-def read_lap(path, lap_uid, expected_sha256):
+def lap_channels(timeline, lap):
+    """The channels the timeline could put on the common clock, cut to one lap; a step keeps the state it starts with."""
+    lo, hi = lap.get('gps_start_s'), lap.get('gps_end_s')
+    if (timeline.get('status') != 'ready' or (timeline.get('reference') or {}).get('continuity') != 'continuous'
+            or not all(isinstance(v, (int, float)) for v in (lo, hi))):
+        return []
+    found = []
+    for entry in (timeline.get('channels') or []) + (timeline.get('events') or []):
+        if entry.get('status') not in ('reconstructed', 'measured'):
+            continue
+        times = entry['times']
+        a, b = max(0, bisect_right(times, lo) - 1), bisect_right(times, hi)
+        if b > a:
+            found.append(dict(entry, times=times[a:b], values=entry['values'][a:b]))
+    return found
+
+
+def read_lap(path, lap_uid, expected_sha256, channels=False):
     """One verified-lap payload (with samples) from the exact file the catalog inspected.
 
     D1: the lap is found by its segment lap_uid (measured GPS span), never by lap number.
@@ -52,12 +71,14 @@ def read_lap(path, lap_uid, expected_sha256):
     path = Path(path)
     if not path.is_file() or _digest(path).hex() != expected_sha256:
         return {'error': 'file_changed'}
-    preview = read_preview(path, include_visual=False)  # raises if the file changes while it is being read
+    preview = read_preview(path, include_visual=channels)  # raises if the file changes while it is being read
     analysis = preview.get('driving_analysis') or {}
     matches = [lap for lap in analysis.get('laps', []) if lap.get('lap_uid') == lap_uid]
     if len(matches) != 1:
         return {'error': 'lap_missing' if not matches else 'lap_ambiguous'}
+    extra = {'channels': lap_channels(preview.get('timeline') or {}, matches[0])} if channels else {}
     return {
+        **extra,
         'lap': matches[0],
         'file_sha256': expected_sha256,
         'session_metadata': preview.get('session_metadata') or {},
@@ -71,7 +92,8 @@ def run_laps(request, out):
     _emit(out, {'type': 'progress', 'done': 0, 'total': len(requests)})
     for index, item in enumerate(requests):
         try:
-            result = read_lap(item['path'], str(item['lap_uid']), str(item['sha256']))
+            result = read_lap(item['path'], str(item['lap_uid']), str(item['sha256']),
+                              request.get('channels') is True)
         except ImportError:
             raise
         except Exception:

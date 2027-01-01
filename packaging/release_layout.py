@@ -60,6 +60,7 @@ def verify_zip(path: Path, version: str, executable: Path) -> None:
                 'NOTICE.txt', 'TRADEMARKS.md', 'AI-TRANSPARENCY.md', 'SOURCE.txt',
                 'licenses/Qt-LGPL-3.0.txt', 'licenses/Qt-GPL-3.0.txt',
                 'licenses/Qt-SOURCE-and-replacement.txt', 'licenses/Qt-third-party-notices.txt',
+                'licenses/EncodeSans-OFL-1.1.txt',
                 'PySide6/QtWidgets.pyd', 'shiboken6/Shiboken.pyd', 'assets/track-importer.sha256'}
     with ZipFile(path) as archive:
         names = archive.namelist()
@@ -98,7 +99,9 @@ def verify_release(folder: Path, version: str) -> None:
 
 
 def latest_version(folder: Path) -> str:
-    manifests = list(folder.glob('SHA256SUMS-*.txt'))
+    # PreparedPublic also ships an independent checksum list for sources.
+    manifests = [p for p in folder.glob('SHA256SUMS-*.txt')
+                 if p.name != 'SHA256SUMS-SOURCES.txt']
     if len(manifests) != 1:
         raise ValueError(f'Expected one version manifest in {folder}')
     version = manifests[0].stem.removeprefix('SHA256SUMS-')

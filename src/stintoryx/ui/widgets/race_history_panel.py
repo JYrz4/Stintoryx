@@ -158,18 +158,13 @@ class RaceHistoryPanel(QWidget):
         sec1_header = QHBoxLayout()
         real_title = QLabel(tr("race_catalog.heading"))
         real_title.setObjectName("SectionHeading")
-        real_title.setStyleSheet("font-size: 14px; font-weight: bold; color: #38bdf8;")
         real_title.setToolTip(tr("race_catalog.sessions_subtitle"))
-        real_title.setWordWrap(True)
         sec1_header.addWidget(real_title)
 
-        real_badge = QLabel(f"[{tr('race_catalog.badge_readonly')}]")
-        real_badge.setStyleSheet(
-            "font-size: 11px; font-weight: bold; color: #0284c7; background: #0c4a6e; "
-            "padding: 2px 8px; border-radius: 4px; border: 1px solid #0369a1;"
-        )
+        real_badge = QLabel(tr('race_catalog.badge_readonly').capitalize())
+        real_badge.setObjectName("Badge")
         real_badge.setToolTip(tr("race_catalog.sessions_subtitle"))
-        sec1_header.addWidget(real_badge)
+        sec1_header.addWidget(real_badge, 0, Qt.AlignVCenter)
         # FILES-01: one-click access to the detected LMU recordings, with a manual fallback.
         self._lmu_status = text_label("")
         self._lmu_status.setObjectName("RaceLmuStatus")
@@ -342,7 +337,7 @@ class RaceHistoryPanel(QWidget):
         self._real_sessions_table.setMaximumHeight(520)
         self._real_sessions_table.itemSelectionChanged.connect(self._on_real_session_selected)
         self._real_sessions_table.itemDoubleClicked.connect(lambda item: self._on_analyze_session())
-        self._area.addWidget(self._real_sessions_table)
+        self._area.addWidget(self._real_sessions_table, 1)
         self._area.addWidget(self._watch_box)
 
         # =========================================================================
@@ -1348,13 +1343,15 @@ class RaceHistoryPanel(QWidget):
         self._detail.setContentsMargins(11, 8, 11, 8)
         self._real_laps_heading.setStyleSheet("")
         self._real_laps_heading.setObjectName("CardTitle")
+        self._real_laps_table.setMaximumHeight(520)
+        self._detail.itemAt(0).layout().setStretchFactor(self._real_laps_table, 1)
         split = self._studio_catalog = QSplitter(Qt.Vertical)
         split.setChildrenCollapsible(False)
         split.addWidget(self._real_sessions_table)
         split.addWidget(details)
         split.setStretchFactor(0, 3)
         split.setStretchFactor(1, 2)
-        self._area.insertWidget(index, split)
+        self._area.insertWidget(index, split, 1)
         self.setup_box.setStyleSheet("")
         self.setup_box.setObjectName("StudioAssociation")
         for widget in (self._auto_setup, self._memory_label, self._svm_details_label):

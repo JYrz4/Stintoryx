@@ -88,7 +88,8 @@ def complete_lap_choices(sessions):
             and sum(x.lap_uid == lap.lap_uid for x in session.laps) == 1]
 
 
-def _trace(choice, payload, car_id, circuit_id):
+def read_trace(choice, payload, car_id, circuit_id):
+    """(LapTrace, lap) of a payload that is still the file and the lap selected. Raises CompareError."""
     if not isinstance(payload, dict) or payload.get('error'):
         raise CompareError((payload or {}).get('error') or 'read_failed')
     if payload.get('file_sha256') != choice.session.file_sha256:
@@ -124,8 +125,8 @@ def build_comparison(a: LapChoice, b: LapChoice, payload_a: dict, payload_b: dic
         raise CompareError(verdict.reason_code)
     # Same declared identity (case-insensitive) is required above; use A's labels for both traces.
     car_id, circuit_id = a.session.car_name.strip(), a.session.circuit_id.strip()
-    trace_a, lap_a = _trace(a, payload_a, car_id, circuit_id)
-    trace_b, lap_b = _trace(b, payload_b, car_id, circuit_id)
+    trace_a, lap_a = read_trace(a, payload_a, car_id, circuit_id)
+    trace_b, lap_b = read_trace(b, payload_b, car_id, circuit_id)
     try:
         delta = compare_laps(trace_a, trace_b, points=DELTA_POINTS)
     except ValueError:

@@ -78,6 +78,8 @@ class Workspaces:
             splitter.setSizes([970, 490] if self.active == "analysis" else [1030, 500])
         elif key == "strategy":
             splitter.setSizes([650, 650])
+        elif key == "engineer":
+            splitter.setSizes([380, 620, 460])
         else:
             splitter.setSizes([450, 950])
 

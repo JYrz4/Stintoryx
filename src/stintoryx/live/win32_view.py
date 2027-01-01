@@ -37,13 +37,14 @@ class BufferView:
         self._buffer = None
 
 
-class Win32View:
-    """An existing named mapping, mapped whole and read-only. Raises OSError(winerror) on failure."""
+class ReadOnlyMapping:
+    """An existing named mapping, mapped whole and read-only. Raises OSError(winerror) on failure.
+
+    It has no gate of its own: whoever opens the game's mapping checks its authorization first (Win32View below,
+    stintoryx.overlay.lmu_source).
+    """
 
     def __init__(self, name):
-        from stintoryx import live
-        if name == live.GAME_MAPPING and live.LIVE_BLOCKED:
-            raise PermissionError(13, 'live_blocked')     # checked before any Win32 call
         from ctypes import wintypes as w
         api = ctypes.WinDLL('kernel32', use_last_error=True)
         signatures = {
@@ -86,3 +87,13 @@ class Win32View:
             self._api.UnmapViewOfFile(view)
         if handle:
             self._api.CloseHandle(handle)
+
+
+class Win32View(ReadOnlyMapping):
+    """The LIVE source's view: LMU_Data is refused while LIVE_BLOCKED holds."""
+
+    def __init__(self, name):
+        from stintoryx import live
+        if name == live.GAME_MAPPING and live.LIVE_BLOCKED:
+            raise PermissionError(13, 'live_blocked')     # checked before any Win32 call
+        super().__init__(name)
